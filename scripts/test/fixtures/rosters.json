@@ -3,24 +3,40 @@
  "data": {
   "rosters": [
    {
-    "slug": "SP26",
-    "descr": "SP26"
+    "slug": "FA23"
    },
    {
-    "slug": "SU26",
-    "descr": "SU26"
+    "slug": "SP24"
    },
    {
-    "slug": "FA26",
-    "descr": "FA26"
+    "slug": "SU24"
    },
    {
-    "slug": "WI27",
-    "descr": "WI27"
+    "slug": "FA24"
    },
    {
-    "slug": "SP27",
-    "descr": "SP27"
+    "slug": "WI25"
+   },
+   {
+    "slug": "SP25"
+   },
+   {
+    "slug": "FA25"
+   },
+   {
+    "slug": "SP26"
+   },
+   {
+    "slug": "SU26"
+   },
+   {
+    "slug": "FA26"
+   },
+   {
+    "slug": "WI27"
+   },
+   {
+    "slug": "SP27"
    }
   ]
  }

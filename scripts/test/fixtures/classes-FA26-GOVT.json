@@ -129,7 +129,10 @@
       ],
       "simpleCombinations": []
      }
-    ]
+    ],
+    "description": "<p>Sample description: a survey of major theories in international relations for first-year graduate students.</p>",
+    "catalogPrereqCoreq": "Graduate standing.",
+    "catalogWhenOffered": "Fall."
    },
    {
     "crseId": 1,
@@ -304,6 +307,39 @@
       "simpleCombinations": []
      }
     ]
+   },
+   {
+    "subject": "GOVT",
+    "catalogNbr": "5555",
+    "titleLong": "Sample 5000-level Course",
+    "enrollGroups": [
+     {
+      "unitsMinimum": 4,
+      "unitsMaximum": 4,
+      "gradingBasis": "GRD",
+      "classSections": [
+       {
+        "ssrComponent": "SEM",
+        "section": "101",
+        "meetings": [
+         {
+          "pattern": "M",
+          "timeStart": "02:00PM",
+          "timeEnd": "04:30PM",
+          "instructors": [
+           {
+            "firstName": "Ann",
+            "lastName": "Example"
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "simpleCombinations": []
+     }
+    ],
+    "description": "Sample 5000-level description."
    }
   ]
  },

@@ -9,12 +9,15 @@ An unofficial planning tool for Cornell Government PhD students. Students pick c
 ## How it stays up to date
 
 - **Course list:** downloaded automatically from Cornell's public Class Roster every 14 days. It also downloads 7 days and 1 day before each graduate registration date, so students always see the newest list when they register.
+- **Courses that rotate:** once a semester it also reads the past 3 years of rosters. Seminars offered every other year still appear under "Not on current rosters," showing when they last ran and the season they usually run in.
+- **Course descriptions:** each course keeps its catalog description, prerequisites and "when offered" note from the Class Roster. Students click **Course description** on any course to read it.
+- **Outside courses:** courses from other departments that count (for example, methods courses) are downloaded too, once someone lists them in `data/program.js`.
 - **Registration dates:** read automatically from the [Registrar's academic calendar](https://registrar.cornell.edu/calendars-exams/academic-calendar). If that page ever changes format, the backup dates in `data/program.js` are used instead.
 - **"This semester" and "next semester":** worked out from today's date in each visitor's browser.
 - **Requirements:** don't update themselves. When the handbook changes, someone edits `data/program.js` (see below).
 - **Student plans:** live only in each student's own browser. Nothing about any student is sent anywhere or stored on the site. There are no accounts, cookies or analytics. Students move a plan between devices with "Copy backup code."
 
-Most days the updater just checks the date and stops. Over a year it contacts Cornell about 30 times, one request per roster each time.
+Most days the updater just checks the date and stops. When a download is due, it asks Cornell for the list of rosters plus one request per roster per subject, with pauses between them. Past rosters add about five more requests once a semester. All of this uses Cornell's public Class Roster API, the same official source the Class Roster website offers to developers.
 
 ---
 
@@ -56,6 +59,7 @@ If step 7 shows a red ✗, open the run and read the summary. The usual causes a
 
 - **Look at the Actions tab.** Green checks mean all is well. A red ✗ means a download failed; it retries the next day on its own. Several red ✗s in a row mean something needs attention: read the run's summary.
 - **Fix field labels.** Fields come from the course number: the last digit usually marks the field (1 American, 3 Comparative, 5 Theory, 7 IR, 9 Methods). New courses that break the pattern show "Check field with your advisor." Add them to `courseRules` in `data/program.js`.
+- **Outside courses.** Ask the Director of Graduate Studies which courses in other departments count (especially for methods). List them under `extraCourses` (or a whole subject under `extraSubjects`) in `data/program.js`, and say how each counts in `courseRules`.
 - **Glance at registration dates.** `data/update-state.json` lists the dates the updater found. If it found none, add the coming dates to `registrationDates` in `data/program.js`.
 
 ## Editing the program rules
@@ -73,6 +77,14 @@ Common edits:
 
 // Leave a course out of the list:
 "GOVT 6000": { hide: 1 },
+
+// An outside course that counts as methods (two edits: download it, then say how it counts)
+extraCourses: ["SOC 1234"],                  // under update
+"SOC 1234": { m: 1 },                         // under courseRules
+// (use the real number from the Class Roster)
+
+// Let 5000-level courses appear (under update):
+minNumber: 5000,
 
 // A registration date the updater missed:
 { date: "2027-04-06", label: "Fall 2027: Enrollment begins for Graduate/Professional/Cornell Tech" },

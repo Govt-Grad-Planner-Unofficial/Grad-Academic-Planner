@@ -138,6 +138,30 @@ window.PLANNER_PROGRAM = {
   // add new ones here if the automatic reading ever stops finding them.
   update: {
     subject: "GOVT",
+
+    // Course numbers to include. 6000–7999 are graduate courses. Change
+    // minNumber to 5000 (or 4000) if lower-numbered courses can count.
+    minNumber: 6000,
+    maxNumber: 7999,
+
+    // Courses from other departments to include on the course list, for
+    // example methods courses that count. Two ways to list them:
+    //   extraSubjects: every graduate course in a subject, written as the
+    //                  subject code: ["SOC", "ECON"]
+    //   extraCourses:  specific courses, written "SUBJECT NUMBER" exactly as
+    //                  on the Class Roster: ["SOC 1234", "ECON 5678"]
+    //   (These numbers show the format only; use real ones from the roster.)
+    // Then use courseRules above to say how each one counts, e.g.
+    //   "SOC 1234": { m: 1 }   (counts as a methods course)
+    // Ask the Director of Graduate Studies which outside courses count.
+    extraSubjects: [],
+    extraCourses: [],
+
+    // Past rosters to read once a semester, so courses that rotate (every
+    // other year, say) still appear with the season they usually run in.
+    historyYears: 3,
+    historyEveryDays: 120,
+
     everyDays: 14,
     beforeRegistrationDays: [7, 1],
     registrationDates: [

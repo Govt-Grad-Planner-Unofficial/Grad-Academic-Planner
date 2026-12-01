@@ -1,0 +1,105 @@
+{
+ "status": "success",
+ "data": {
+  "classes": [
+   {
+    "subject": "GOVT",
+    "catalogNbr": "6897",
+    "titleLong": "International Security",
+    "enrollGroups": [
+     {
+      "unitsMinimum": 4,
+      "unitsMaximum": 4,
+      "gradingBasis": "GRD",
+      "classSections": [
+       {
+        "ssrComponent": "SEM",
+        "section": "101",
+        "meetings": [
+         {
+          "pattern": "M",
+          "timeStart": "02:00PM",
+          "timeEnd": "04:30PM",
+          "instructors": [
+           {
+            "firstName": "Ann",
+            "lastName": "Example"
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "simpleCombinations": []
+     }
+    ],
+    "description": "Sample description of the security seminar."
+   },
+   {
+    "subject": "GOVT",
+    "catalogNbr": "6433",
+    "titleLong": "Quantitative Text Analysis",
+    "enrollGroups": [
+     {
+      "unitsMinimum": 4,
+      "unitsMaximum": 4,
+      "gradingBasis": "GRD",
+      "classSections": [
+       {
+        "ssrComponent": "SEM",
+        "section": "101",
+        "meetings": [
+         {
+          "pattern": "M",
+          "timeStart": "02:00PM",
+          "timeEnd": "04:30PM",
+          "instructors": [
+           {
+            "firstName": "Ann",
+            "lastName": "Example"
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "simpleCombinations": []
+     }
+    ]
+   },
+   {
+    "subject": "GOVT",
+    "catalogNbr": "7937",
+    "titleLong": "Proseminar in Peace Studies",
+    "enrollGroups": [
+     {
+      "unitsMinimum": 2,
+      "unitsMaximum": 2,
+      "gradingBasis": "OPT",
+      "classSections": [
+       {
+        "ssrComponent": "SEM",
+        "section": "101",
+        "meetings": [
+         {
+          "pattern": "M",
+          "timeStart": "02:00PM",
+          "timeEnd": "04:30PM",
+          "instructors": [
+           {
+            "firstName": "Ann",
+            "lastName": "Example"
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "simpleCombinations": []
+     }
+    ]
+   }
+  ]
+ },
+ "message": null
+}

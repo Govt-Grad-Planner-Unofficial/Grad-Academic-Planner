@@ -1,0 +1,105 @@
+{
+ "status": "success",
+ "data": {
+  "classes": [
+   {
+    "subject": "SOC",
+    "catalogNbr": "6990",
+    "titleLong": "Sample Statistics for Social Research",
+    "enrollGroups": [
+     {
+      "unitsMinimum": 4,
+      "unitsMaximum": 4,
+      "gradingBasis": "GRD",
+      "classSections": [
+       {
+        "ssrComponent": "SEM",
+        "section": "101",
+        "meetings": [
+         {
+          "pattern": "M",
+          "timeStart": "02:00PM",
+          "timeEnd": "04:30PM",
+          "instructors": [
+           {
+            "firstName": "Ann",
+            "lastName": "Example"
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "simpleCombinations": []
+     }
+    ],
+    "description": "Sample outside methods course."
+   },
+   {
+    "subject": "SOC",
+    "catalogNbr": "6995",
+    "titleLong": "Sample Course Not Requested",
+    "enrollGroups": [
+     {
+      "unitsMinimum": 4,
+      "unitsMaximum": 4,
+      "gradingBasis": "GRD",
+      "classSections": [
+       {
+        "ssrComponent": "SEM",
+        "section": "101",
+        "meetings": [
+         {
+          "pattern": "M",
+          "timeStart": "02:00PM",
+          "timeEnd": "04:30PM",
+          "instructors": [
+           {
+            "firstName": "Ann",
+            "lastName": "Example"
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "simpleCombinations": []
+     }
+    ]
+   },
+   {
+    "subject": "SOC",
+    "catalogNbr": "2000",
+    "titleLong": "Undergraduate Sample",
+    "enrollGroups": [
+     {
+      "unitsMinimum": 4,
+      "unitsMaximum": 4,
+      "gradingBasis": "GRD",
+      "classSections": [
+       {
+        "ssrComponent": "SEM",
+        "section": "101",
+        "meetings": [
+         {
+          "pattern": "M",
+          "timeStart": "02:00PM",
+          "timeEnd": "04:30PM",
+          "instructors": [
+           {
+            "firstName": "Ann",
+            "lastName": "Example"
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "simpleCombinations": []
+     }
+    ]
+   }
+  ]
+ },
+ "message": null
+}

@@ -40,6 +40,10 @@ check("instructor initials", by["GOVT 6067"]?.who === "S. Kreps");
 check("grading: student option → SU", by["GOVT 7937"]?.g === "SU");
 check("grading: S/U only → SUO", by["GOVT 6302"]?.g === "SUO");
 check("cross-listings", (by["GOVT 6543"]?.x || []).includes("SOC 6510"));
+check("keeps the catalog description, without HTML", /^Sample description: a survey/.test(by["GOVT 6067"]?.desc || ""), by["GOVT 6067"]?.desc);
+check("keeps prerequisites and when offered", by["GOVT 6067"]?.pre === "Graduate standing." && by["GOVT 6067"]?.wo === "Fall.");
+check("5000-level skipped by default", !by["GOVT 5555"]);
+check("5000-level included when minNumber is 5000", !!fa.map(c => toCourse(c, { ...cfg, minNumber: 5000 })).find(c => c && c.c === "GOVT 5555"));
 
 /* 3. Download timing over a full year of daily checks */
 const regDates = [
@@ -70,6 +74,9 @@ check("forced runs always download", !!whyDownload({ now: new Date(), lastPull: 
 /* 4. A full run on a copy of the data folder */
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "planner-test-"));
 for (const f of ["program.js", "courses.js"]) fs.copyFileSync(path.join(ROOT, "data", f), path.join(tmp, f));
+// Ask for one outside course, as a department might
+const prog = path.join(tmp, "program.js");
+fs.writeFileSync(prog, fs.readFileSync(prog, "utf8").replace("extraCourses: [],", 'extraCourses: ["SOC 6990"],'));
 fs.writeFileSync(path.join(tmp, "update-state.json"), JSON.stringify({ lastPull: "2026-11-01T12:00:00Z" }));
 const run = (extra) => execFileSync(process.execPath, [path.join(ROOT, "scripts/update-courses.mjs"), `--data=${tmp}`, `--fixtures=${FIX}`, ...extra], { encoding: "utf8" });
 const out1 = run(["--now=2026-11-20"]);
@@ -79,10 +86,23 @@ vm.runInNewContext(fs.readFileSync(path.join(tmp, "courses.js"), "utf8"), sandbo
 const data = sandbox.window.PLANNER_COURSES;
 check("writes newest fall and spring rosters", data.rosters.map(r => r.code).join(",") === "FA26,SP27", data.rosters.map(r => r.code).join(","));
 check("course list marked as automatic", data.source === "Cornell Class Roster API" && data.updated === "2026-11-20");
+const fall = data.rosters.find(r => r.code === "FA26").courses.map(c => c.c);
+check("includes the requested outside course", fall.includes("SOC 6990"));
+check("leaves out outside courses nobody asked for", !fall.includes("SOC 6995") && !fall.includes("SOC 2000"));
+check("lists GOVT courses before other departments", fall.indexOf("SOC 6990") > fall.lastIndexOf(fall.filter(c => c.startsWith("GOVT")).pop()));
+const hist = Object.fromEntries((data.history || []).map(h => [h.c, h]));
+check("reads past rosters", (data.historyRosters || []).join() === "SP26,FA25,FA24", (data.historyRosters || []).join());
+check("records when a rotating course ran", (hist["GOVT 6857"]?.offered || []).join() === "FA25,FA24", (hist["GOVT 6857"]?.offered || []).join());
+check("keeps the newest description of a past course", /2025 version/.test(hist["GOVT 6857"]?.desc || ""));
+check("past rosters stop at three years back", !hist["GOVT 6999"]);
+check("past courses don't keep old instructors or times", !hist["GOVT 6857"]?.who && !hist["GOVT 6857"]?.when);
 const st = JSON.parse(fs.readFileSync(path.join(tmp, "update-state.json"), "utf8"));
 check("saves registration dates from the calendar", (st.registrationDates || []).some(d => d.date === "2027-01-19"));
 const out2 = run(["--now=2026-11-23"]);
 check("next day's check does nothing", /No download needed today/.test(out2));
+const out3 = run(["--now=2026-12-05"]);
+check("two weeks later: downloads again", /Downloading the course list/.test(out3));
+check("...but doesn't re-read past rosters (once a semester)", !/Past rosters/.test(out3));
 
 /* 5. Failure keeps the old list */
 const before = fs.readFileSync(path.join(tmp, "courses.js"), "utf8");

@@ -9,6 +9,13 @@
     - a graduate registration date is `update.beforeRegistrationDays` days away
   Settings live in data/program.js under `update`.
 
+  What it downloads (settings in data/program.js → update):
+    - the newest fall and spring rosters for the main subject (GOVT), numbers minNumber–maxNumber
+    - any extra subjects or specific outside courses listed there
+    - once a semester, the past `historyYears` years of rosters, so courses that
+      rotate (e.g. every other year) still show up with the season they usually run
+  Each course keeps its catalog description, prerequisites and "when offered" note.
+
   What it changes:
     data/courses.js         the course list the site shows (only after a successful download)
     data/update-state.json  when it last downloaded, and the registration dates it found
@@ -163,6 +170,15 @@ export function whyDownload({ now, lastPull, everyDays, offsets, dates, force })
 /* ---------- Choosing rosters ---------- */
 const termOrder = slug => 2000 * 3 + (+slug.slice(2)) * 3 + (slug.startsWith("FA") ? 2 : 0);
 function rosterLabel(slug) { return `${slug.startsWith("FA") ? "Fall" : "Spring"} 20${slug.slice(2)}`; }
+function pastSlugs(newestOrder, years) {
+  const out = [];
+  const lastYY = Math.floor((newestOrder - 6000) / 3) + 1;
+  for (let yy = lastYY; yy >= lastYY - years - 1; yy--) for (const p of ["FA", "SP"]) {
+    const s = p + String(yy).padStart(2, "0");
+    if (termOrder(s) < newestOrder && termOrder(s) >= newestOrder - years * 3) out.push(s);
+  }
+  return out;
+}
 function guessRosters() {
   const y = NOW.getUTCFullYear() % 100, m = NOW.getUTCMonth() + 1;
   // Newest first: next year's fall/spring may already be published
@@ -176,9 +192,10 @@ async function chooseRosters() {
     slugs = (r?.data?.rosters || []).map(x => x.slug).filter(s => /^(FA|SP)\d{2}$/.test(s));
     if (!slugs.length) slugs = null;
   } catch (e) { log(`  roster list not available (${e.message}); guessing from today's date`); }
-  if (!slugs) slugs = guessRosters();
+  let guessed = false;
+  if (!slugs) { slugs = guessRosters(); guessed = true; }
   const newest = season => slugs.filter(s => s.startsWith(season)).sort((a, b) => termOrder(b) - termOrder(a));
-  return { FA: newest("FA"), SP: newest("SP") };
+  return { FA: newest("FA"), SP: newest("SP"), all: slugs, guessed };
 }
 
 /* ---------- Turning Cornell's class records into planner courses ---------- */
@@ -196,9 +213,12 @@ function meetingText(mt) {
 const GRADING = { GRD: "L", OPT: "SU", OPI: "SU", SUS: "SUO", SUN: "SUO" };
 const EXTRA_PART = { DIS: "discussion section", LAB: "lab" };
 
-export function toCourse(cl, cfg) {
+const clean = s => String(s || "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+export function toCourse(cl, cfg, only) {
+  const code = `${cl.subject} ${cl.catalogNbr}`;
   const nbr = parseInt(cl.catalogNbr, 10);
-  if (!(nbr >= (cfg.minNumber || 6000) && nbr <= (cfg.maxNumber || 7999))) return null;
+  if (only) { if (!only.has(code)) return null; }
+  else if (!(nbr >= (cfg.minNumber || 6000) && nbr <= (cfg.maxNumber || 7999))) return null;
   const title = (cl.titleLong || cl.titleShort || "").trim();
   if ((cfg.skipTitles || []).some(s => title.toLowerCase().includes(s.toLowerCase()))) return null;
   const eg = (cl.enrollGroups || [])[0] || {};
@@ -223,10 +243,16 @@ export function toCourse(cl, cfg) {
   if (when) c.when = when;
   const x = combos.map(k => `${k.subject} ${k.catalogNbr}`).filter(k => k !== c.c);
   if (x.length) c.x = [...new Set(x)];
+  const desc = clean(cl.description);
+  if (desc) c.desc = desc.length > 1500 ? desc.slice(0, 1497).trimEnd() + "…" : desc;
+  const pre = clean(cl.catalogPrereqCoreq);
+  if (pre) c.pre = pre;
+  const wo = clean(cl.catalogWhenOffered);
+  if (wo) c.wo = wo;
   return c;
 }
-async function downloadRoster(slug, cfg) {
-  const r = await get(`${API}/search/classes.json?roster=${slug}&subject=${cfg.subject || "GOVT"}`);
+async function downloadRoster(slug, cfg, subject = cfg.subject || "GOVT", only = null) {
+  const r = await get(`${API}/search/classes.json?roster=${slug}&subject=${subject}`);
   if (r?.status !== "success") {
     const msg = JSON.stringify(r?.message || r?.status || "");
     if (/no classes/i.test(msg)) return [];
@@ -234,7 +260,7 @@ async function downloadRoster(slug, cfg) {
   }
   const seen = new Map();
   for (const cl of r.data?.classes || []) {
-    const c = toCourse(cl, cfg);
+    const c = toCourse(cl, cfg, only);
     if (c && !seen.has(c.c)) seen.set(c.c, c);
   }
   return [...seen.values()].sort((a, b) => a.c.localeCompare(b.c));
@@ -281,8 +307,19 @@ async function main() {
   }
   note(`- Downloading the course list: ${reason}.`);
 
-  // 3. Download the newest fall and spring rosters
+  // 3. Download the newest fall and spring rosters (main subject, then extra subjects and outside courses)
   const choices = await chooseRosters();
+  const main = cfg.subject || "GOVT";
+  const extraSubjects = (cfg.extraSubjects || []).map(s => String(s).trim().toUpperCase()).filter(s => s && s !== main);
+  const byOutsideSubject = new Map();
+  for (const code of cfg.extraCourses || []) {
+    const m = String(code).trim().toUpperCase().match(/^([A-Z&]+)\s*(\d{4})$/);
+    if (!m || m[1] === main || extraSubjects.includes(m[1])) continue;
+    if (!byOutsideSubject.has(m[1])) byOutsideSubject.set(m[1], new Set());
+    byOutsideSubject.get(m[1]).add(`${m[1]} ${m[2]}`);
+  }
+  const extraFetches = [...extraSubjects.map(s => ({ subject: s, only: null })), ...[...byOutsideSubject].map(([subject, only]) => ({ subject, only }))];
+  const order = c => (c.c.startsWith(main + " ") ? "0" : "1") + c.c;
   const rosters = [];
   const errors = [];
   for (const season of ["FA", "SP"]) {
@@ -292,11 +329,21 @@ async function main() {
       try {
         const courses = await downloadRoster(slug, cfg);
         await sleep(1500);
-        if (courses.length) { got = { code: slug, season: season === "FA" ? "F" : "S", label: rosterLabel(slug), partial: false, courses }; break; }
-        log(`  ${slug}: no graduate courses listed yet`);
+        if (!courses.length) { log(`  ${slug}: no graduate courses listed yet`); continue; }
+        let outside = 0;
+        for (const f of extraFetches) {
+          try {
+            const more = await downloadRoster(slug, cfg, f.subject, f.only);
+            for (const c of more) if (!courses.some(k => k.c === c.c)) { courses.push(c); outside++; }
+          } catch (e) { log(`  ${slug} ${f.subject}: ${e.message}`); }
+          await sleep(1500);
+        }
+        courses.sort((a, b) => order(a).localeCompare(order(b)));
+        got = { code: slug, season: season === "FA" ? "F" : "S", label: rosterLabel(slug), partial: false, courses, outside };
+        break;
       } catch (e) { errors.push(`${slug}: ${e.message}`); log(`  ${slug}: ${e.message}`); }
     }
-    if (got) { rosters.push(got); note(`- ${got.label}: ${got.courses.length} graduate courses.`); }
+    if (got) { rosters.push(got); note(`- ${got.label}: ${got.courses.length - got.outside} ${main} graduate courses${got.outside ? ` and ${got.outside} from other departments` : ""}.`); delete got.outside; }
     else if (prev) { rosters.push(prev); note(`- ${prev.label}: kept the previous list (nothing new could be downloaded).`); }
   }
 
@@ -309,7 +356,40 @@ async function main() {
     return;
   }
 
-  const out = { updated: iso(NOW), source: "Cornell Class Roster API", rosters };
+  // 4. Once a semester: the past few years of rosters, for courses that rotate
+  let history = current.history || [], historyUpdated = current.historyUpdated || null, historyRosters = current.historyRosters || [];
+  const years = cfg.historyYears ?? 3;
+  const newRosters = rosters.map(r => r.code).join() !== (current.rosters || []).map(r => r.code).join();
+  const histAge = historyUpdated ? (NOW - atNoon(historyUpdated)) / DAY : Infinity;
+  if (years > 0 && (FORCE || newRosters || histAge >= (cfg.historyEveryDays || 120))) {
+    const currentCodes = rosters.map(r => r.code);
+    const newest = Math.max(...currentCodes.map(termOrder));
+    const candidates = (choices.guessed ? pastSlugs(newest, years) : choices.all)
+      .filter(s => !currentCodes.includes(s) && termOrder(s) < newest && termOrder(s) >= newest - years * 3)
+      .sort((a, b) => termOrder(b) - termOrder(a));
+    const seen = new Map(); const read = [];
+    for (const slug of candidates) {
+      try {
+        const list = await downloadRoster(slug, cfg);
+        read.push(slug);
+        for (const c of list) {
+          if (!seen.has(c.c)) seen.set(c.c, { ...c, offered: [] });
+          seen.get(c.c).offered.push(slug);
+        }
+      } catch (e) { log(`  past roster ${slug}: ${e.message}`); }
+      await sleep(1500);
+    }
+    if (read.length) {
+      for (const h of seen.values()) { delete h.who; delete h.when; }
+      history = [...seen.values()].sort((a, b) => a.c.localeCompare(b.c));
+      historyUpdated = iso(NOW); historyRosters = read;
+      note(`- Past rosters (${read.map(rosterLabel).join(", ")}): ${history.length} graduate courses.`);
+    } else if (candidates.length) {
+      note(`- Couldn't read past rosters this time; kept the previous list of recent courses.`);
+    }
+  }
+
+  const out = { updated: iso(NOW), source: "Cornell Class Roster API", rosters, history, historyUpdated, historyRosters };
   state.lastPull = NOW.toISOString();
   state.lastResult = { reason, rosters: rosters.map(r => ({ code: r.code, courses: r.courses.length })) };
   state.log.unshift(`${iso(NOW)}: downloaded (${reason}); ${rosters.map(r => `${r.code} ${r.courses.length}`).join(", ")}`);

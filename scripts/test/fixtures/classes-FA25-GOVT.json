@@ -1,0 +1,106 @@
+{
+ "status": "success",
+ "data": {
+  "classes": [
+   {
+    "subject": "GOVT",
+    "catalogNbr": "6857",
+    "titleLong": "International Political Economy",
+    "enrollGroups": [
+     {
+      "unitsMinimum": 4,
+      "unitsMaximum": 4,
+      "gradingBasis": "GRD",
+      "classSections": [
+       {
+        "ssrComponent": "SEM",
+        "section": "101",
+        "meetings": [
+         {
+          "pattern": "M",
+          "timeStart": "02:00PM",
+          "timeEnd": "04:30PM",
+          "instructors": [
+           {
+            "firstName": "Ann",
+            "lastName": "Example"
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "simpleCombinations": []
+     }
+    ],
+    "description": "Sample description of IPE (2025 version).",
+    "catalogWhenOffered": "Fall, odd years."
+   },
+   {
+    "subject": "GOVT",
+    "catalogNbr": "6067",
+    "titleLong": "Field Seminar in International Relations",
+    "enrollGroups": [
+     {
+      "unitsMinimum": 4,
+      "unitsMaximum": 4,
+      "gradingBasis": "GRD",
+      "classSections": [
+       {
+        "ssrComponent": "SEM",
+        "section": "101",
+        "meetings": [
+         {
+          "pattern": "M",
+          "timeStart": "02:00PM",
+          "timeEnd": "04:30PM",
+          "instructors": [
+           {
+            "firstName": "Ann",
+            "lastName": "Example"
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "simpleCombinations": []
+     }
+    ]
+   },
+   {
+    "subject": "GOVT",
+    "catalogNbr": "6545",
+    "titleLong": "Sample Political Theory Seminar",
+    "enrollGroups": [
+     {
+      "unitsMinimum": 4,
+      "unitsMaximum": 4,
+      "gradingBasis": "GRD",
+      "classSections": [
+       {
+        "ssrComponent": "SEM",
+        "section": "101",
+        "meetings": [
+         {
+          "pattern": "M",
+          "timeStart": "02:00PM",
+          "timeEnd": "04:30PM",
+          "instructors": [
+           {
+            "firstName": "Ann",
+            "lastName": "Example"
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "simpleCombinations": []
+     }
+    ]
+   }
+  ]
+ },
+ "message": null
+}

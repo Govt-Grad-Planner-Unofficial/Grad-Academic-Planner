@@ -76,6 +76,7 @@ form.restore textarea{min-height:70px;font-family:var(--f-mono);font-size:.78rem
 .lk:hover{border-color:var(--accent);color:var(--accent)}
 .lk-when{font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
 .lk2{font-size:.78rem;padding-left:12px}
+.lk-year{font-size:.78rem;color:var(--accent);font-weight:500}
 .views{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:18px}
 .views .tab{font-size:.98rem;padding:9px 14px}
 
@@ -140,6 +141,10 @@ form.custom{background:var(--surface);border:1px solid var(--line);border-radius
 .row{display:flex;gap:10px;flex-wrap:wrap}
 .row>label{display:grid;gap:4px;font-size:.82rem;color:var(--muted);flex:1 1 140px;min-width:0}
 .checks{display:flex;gap:12px;flex-wrap:wrap;font-size:.86rem}
+details.desc{font-size:.84rem;line-height:1.5}
+details.desc summary{cursor:pointer;color:var(--accent);font-size:.8rem;font-weight:500;width:max-content;max-width:100%}
+details.desc p{margin:6px 0 0;max-width:68ch}
+details.desc .meta b{color:var(--ink);font-weight:600}
 .btn:disabled{opacity:.45;cursor:default}
 .head-tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .mbar{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
@@ -223,7 +228,7 @@ footer{margin-top:32px;font-size:.8rem;color:var(--muted);display:grid;gap:6px;m
         <div class="pickers">
           <label><span class="eyebrow">Major</span><select id="major"></select></label>
           <label><span class="eyebrow">Minor</span><select id="minor"></select></label>
-          <label class="check"><input type="checkbox" id="mminor"> Methods minor (<span id="minorN">5</span> courses)</label>
+          <label class="check"><input type="checkbox" id="mminor"> <span>Methods minor (<span id="minorN">5</span> courses)</span></label>
         </div>
       </div>
       <div class="setgroup">
@@ -270,7 +275,7 @@ footer{margin-top:32px;font-size:.8rem;color:var(--muted);display:grid;gap:6px;m
       <div class="catalog-head">
         <div class="tabs" role="tablist" id="tabs"></div>
         <div class="filters">
-          <input type="search" id="q" placeholder="Search by number, title or instructor" aria-label="Search courses">
+          <input type="search" id="q" placeholder="Search number, title, instructor or description" aria-label="Search courses">
           <div id="fieldFilters" class="filters"></div>
         </div>
       </div>
@@ -337,8 +342,23 @@ for(const [code,two] of Object.entries(P.twoSemesterCourses||{})){
   FALL.push(pair); SPRING.push(pair);
 }
 const onRoster=new Set([...FALL,...SPRING].map(c=>c.c));
-const UNSCHED = (P.knownCourses||[]).filter(k=>!onRoster.has(k.c)).map(k=>({...tagCourse(k),term:"Not scheduled"}));
-const ROSTER_CODE = {Fall:ROSTER.F&&ROSTER.F.code, Spring:ROSTER.S&&ROSTER.S.code};
+/* Courses not on the current rosters: those offered in recent years (data/courses.js → history)
+   plus handbook courses from program.js. Each keeps the season it usually runs in. */
+const MAIN_SUBJ=(P.update&&P.update.subject)||"GOVT";
+const slugOrd = s => +s.slice(2)*3 + (s.startsWith("FA")?2:0);
+const slugLabel = s => `${s.startsWith("FA")?"Fall":s.startsWith("SP")?"Spring":s.startsWith("SU")?"Summer":"Winter"} 20${s.slice(2)}`;
+function seasonFromOffered(list){ const k=new Set((list||[]).map(x=>x.slice(0,2))); return k.size===1 ? (k.has("FA")?"F":k.has("SP")?"S":null) : null; }
+const UNSCHED=[];
+for(const h of (DATA.history||[])){
+  if(onRoster.has(h.c)) continue;
+  const c=tagCourse(h); if(c.hide) continue;
+  c.term="Not scheduled"; c.offered=[...(h.offered||[])].sort((a,b)=>slugOrd(a)-slugOrd(b)); c.season=seasonFromOffered(c.offered);
+  const two=(P.twoSemesterCourses||{})[c.c]; if(two && (c.cr==null||c.cr<3)){ c.noslot=1; c.t+=" (one semester)"; }
+  UNSCHED.push(c);
+}
+for(const k of (P.knownCourses||[])) if(!onRoster.has(k.c) && !UNSCHED.some(u=>u.c===k.c)) UNSCHED.push({...tagCourse(k),term:"Not scheduled"});
+UNSCHED.sort((a,b)=>((a.c.startsWith(MAIN_SUBJ+" ")?"0":"1")+a.c).localeCompare((b.c.startsWith(MAIN_SUBJ+" ")?"0":"1")+b.c));
+const ROSTER_CODE = {Fall:ROSTER.F&&ROSTER.F.code, Spring:ROSTER.S&&ROSTER.S.code, "Fall + Spring":(ROSTER.F||ROSTER.S||{}).code};
 const RLABEL = {Fall:ROSTER.F?ROSTER.F.label:"Fall", Spring:ROSTER.S?ROSTER.S.label:"Spring"};
 const TABS = [["Fall",RLABEL.Fall],["Spring",RLABEL.Spring],["Not scheduled","Not on current rosters"],["Added","Added by you"]];
 function fmtDay(iso){ if(!iso) return ""; const d=new Date(iso.length===10?iso+"T12:00:00":iso); return isNaN(d)?iso:d.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"}); }
@@ -408,7 +428,7 @@ function byId(id){
 /* Snapshots of planned courses, kept apart from the plan so re-sorting slots never loses them. */
 const SNAPS={};
 function rememberSnaps(){ [...Object.values(state.placed),...state.extras].forEach(p=>{ if(p.snap) SNAPS[p.id]=p.snap; }); }
-const SNAP_KEYS=["c","t","cr","g","who","when","f","m","mc","fc","dbl","pair","noslot","note","term","season"];
+const SNAP_KEYS=["c","t","cr","g","who","when","f","m","mc","fc","dbl","pair","noslot","note","term","season","offered","x"];
 function snapOf(c){ const o={}; SNAP_KEYS.forEach(k=>{ if(c[k]!==undefined) o[k]=c[k]; }); return o; }
 function byCode(code){ return allCourses().find(c=>c.c===code); }
 const esc = s => String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
@@ -417,12 +437,15 @@ function seasonOf(c){
   if(c.pair || c.term==="Fall") return "F";
   if(c.term==="Spring") return "S";
   if(c.term==="Added"){ if(c.season) return c.season; if(/^Fall/.test(c.when||"")) return "F"; if(/^Spring/.test(c.when||"")) return "S"; }
-  return null;
+  return c.season||null;
 }
 /* Default semester: the next time the course's season comes around within the program. */
 function defaultTerm(c){
   const s=seasonOf(c); if(!s) return null;
-  const T=programTerms().filter(t=>t.key[0]===s), n=ord(nowKey());
+  const T=programTerms().filter(t=>t.key[0]===s);
+  let n=ord(nowKey());
+  /* Not on the current rosters: the next time its season comes around after them */
+  if(c.term==="Not scheduled"){ const after=[ROSTER.F,ROSTER.S].filter(Boolean).map(r=>ord((r.code.startsWith("FA")?"F":"S")+"20"+r.code.slice(2))); if(after.length) n=Math.max(n,Math.max(...after)+1); }
   const t=T.find(t=>ord(t.key)>=n) || T[T.length-1];
   return t?t.key:null;
 }
@@ -521,9 +544,21 @@ let tt; function toast(m){ const el=document.getElementById("toast"); el.textCon
 
 /* ---------- Rendering helpers ---------- */
 function rosterLink(c){
-  const r=ROSTER_CODE[c.term]; if(!r || !c.c.includes(" ")) return "";
+  const r=ROSTER_CODE[c.term] || (c.offered&&c.offered.length ? c.offered[c.offered.length-1] : null);
+  if(!r || !c.c.includes(" ")) return "";
   const [s,n]=c.c.split(" ");
-  return `<a href="https://classes.cornell.edu/browse/roster/${r}/class/${encodeURIComponent(s)}/${encodeURIComponent(n)}" target="_blank" rel="noopener">Roster</a>`;
+  return `<a href="https://classes.cornell.edu/browse/roster/${r}/class/${encodeURIComponent(s)}/${encodeURIComponent(n)}" target="_blank" rel="noopener">Class Roster${ROSTER_CODE[c.term]?"":" ("+esc(slugLabel(r))+")"} ↗</a>`;
+}
+/* Catalog description, prerequisites and "when offered", from Cornell's Class Roster. */
+function descBlock(c){
+  const full=c.desc?c:(allCourses().find(x=>x.c===c.c&&x.desc)||c);
+  if(!full.desc && !full.pre && !full.wo) return "";
+  return `<details class="desc"><summary>Course description</summary>${full.desc?`<p>${esc(full.desc)}</p>`:""}${full.pre?`<p class="meta"><b>Prerequisites:</b> ${esc(full.pre)}</p>`:""}${full.wo?`<p class="meta"><b>When offered:</b> ${esc(full.wo)}</p>`:""}</details>`;
+}
+function offeredText(c){
+  if(!c.offered || !c.offered.length) return null;
+  const s=seasonFromOffered(c.offered);
+  return `Offered ${c.offered.map(slugLabel).join(", ")}${s?` · usually ${s==="F"?"fall":"spring"}`:""}`;
 }
 function courseWarnings(c){
   const w=[];
@@ -593,7 +628,7 @@ function renderAlerts(){
   const a=[];
   const coreCodes=REQ[state.major].major.filter(r=>r.k==="core").map(r=>r.code).concat(REQ[state.minor].minor.flatMap(r=>r.code?[r.code]:(r.codes||[])));
   const missing=[...new Set(coreCodes)].filter(code=>!FALL.some(c=>c.c===code)&&!SPRING.some(c=>c.c===code)&&!placedCodes().has(code));
-  if(missing.length) a.push(`<b>Not on the current rosters:</b> ${missing.map(m=>`<span class="mono">${esc(m)}</span> ${esc(byCode(m)?.t||"")}`).join(" and ")} ${missing.length>1?"are":"is"} required for your fields but ${missing.length>1?"aren't":"isn't"} offered in ${esc(RLABEL.Fall)} or ${esc(RLABEL.Spring)}. Ask the DGS when ${missing.length>1?"they'll":"it'll"} next run.`);
+  if(missing.length) a.push(`<b>Not on the current rosters:</b> ${missing.map(m=>{ const u=UNSCHED.find(x=>x.c===m); const last=u&&u.offered&&u.offered.length?` (last offered ${slugLabel(u.offered[u.offered.length-1])})`:""; return `<span class="mono">${esc(m)}</span> ${esc(byCode(m)?.t||"")}${last}`; }).join(" and ")} ${missing.length>1?"are":"is"} required for your fields but ${missing.length>1?"aren't":"isn't"} offered in ${esc(RLABEL.Fall)} or ${esc(RLABEL.Spring)}. Ask the DGS when ${missing.length>1?"they'll":"it'll"} next run.`);
   const ch=chosen();
   ch.forEach(({c})=>{ const w=courseWarnings(c).filter(x=>!x.startsWith("Check field")); if(w.length) a.push(`<b class="mono">${esc(c.c)}:</b> ${w.join(". ")}.`); });
   const un=ch.filter(x=>!x.p.term);
@@ -635,7 +670,7 @@ function renderReqs(){
           <div class="course"><span class="mono">${esc(c.c)}</span><span class="title">${esc(c.t)}</span>${c.archived?`<span class="chip warn">Not on the current rosters</span>`:""}</div></div>
           <button class="x" data-rm="${s.id}" aria-label="Remove ${esc(c.c)}">×</button></div>
           <div class="slot-tools">${termSelect("s:"+s.id,c,p.term)}${statusChip(c.pair&&p.term?pairSecond(p.term):p.term)}${sw?`<span class="chip warn">${sw}</span>`:""}
-          ${moves.length?`<select data-mv="${s.id}" aria-label="Count toward a different requirement"><option value="">Count toward…</option>${moves.map(o=>`<option value="${o.id}">${esc(o.label)}</option>`).join("")}</select>`:""}</div></div>`);
+          ${moves.length?`<select data-mv="${s.id}" aria-label="Count toward a different requirement"><option value="">Count toward…</option>${moves.map(o=>`<option value="${o.id}">${esc(o.label)}</option>`).join("")}</select>`:""}</div>${descBlock(c)}</div>`);
       } else {
         const taken=placedCodes();
         const isEl=s.group==="elective"||s.group==="additional";
@@ -661,26 +696,27 @@ function renderReqs(){
 
 function renderTabs(){
   document.getElementById("tabs").innerHTML=TABS.map(([k,l])=>`<button class="tab" role="tab" aria-selected="${state.tab===k}" data-tab="${k}">${l}</button>`).join("");
-  const ff=[["all","All"],...Object.keys(FIELDS).map(k=>[k,k]),["m","Methods"]];
-  document.getElementById("fieldFilters").innerHTML=ff.map(([k,l])=>`<button class="fbtn" aria-pressed="${state.ff===k}" data-ff="${k}" title="${esc(FIELDS[k]||l)}">${l}</button>`).join("");
+  const outside=[...FALL,...SPRING,...UNSCHED].some(c=>!c.c.startsWith(MAIN_SUBJ+" "));
+  const ff=[["all","All"],...Object.keys(FIELDS).map(k=>[k,k]),["m","Methods"],...(outside?[["o","Other depts"]]:[])];
+  document.getElementById("fieldFilters").innerHTML=ff.map(([k,l])=>`<button class="fbtn" aria-pressed="${state.ff===k}" data-ff="${k}" title="${esc(FIELDS[k]||(k==="o"?"Courses outside "+MAIN_SUBJ:l))}">${l}</button>`).join("");
 }
 
 function renderCatalog(){
   const el=document.getElementById("catalog");
   let list = state.tab==="Fall"?FALL : state.tab==="Spring"?SPRING : state.tab==="Not scheduled"?UNSCHED : state.custom;
   const q=state.q.trim().toLowerCase();
-  list=list.filter(c=>(!q || (c.c+" "+c.t+" "+(c.who||"")).toLowerCase().includes(q)) && (state.ff==="all" || (state.ff==="m"?c.m:c.f.includes(state.ff))));
+  list=list.filter(c=>(!q || (c.c+" "+c.t+" "+(c.who||"")+" "+(c.desc||"")).toLowerCase().includes(q)) && (state.ff==="all" || (state.ff==="m"?c.m:state.ff==="o"?!c.c.startsWith(MAIN_SUBJ+" "):c.f.includes(state.ff))));
   const taken=placedCodes(); const parts=[];
   const rNow=state.tab==="Fall"?ROSTER.F:state.tab==="Spring"?ROSTER.S:null;
   if(rNow&&rNow.partial) parts.push(`<div class="slot-sub">Partial list: these are the ${esc(rNow.label)} graduate seminars confirmed so far. Add others under "Added by you."</div>`);
   if((state.tab==="Fall"||state.tab==="Spring")&&!rNow) parts.push(`<div class="slot-sub">This semester's roster hasn't been downloaded yet. Courses from the handbook are under "Not on current rosters."</div>`);
-  if(state.tab==="Not scheduled") parts.push(`<div class="slot-sub">Courses the handbook names that aren't on the ${esc(RLABEL.Fall)} or ${esc(RLABEL.Spring)} roster. You can still plan around them and pick a semester yourself.</div>`);
+  if(state.tab==="Not scheduled") parts.push(`<div class="slot-sub">Courses ${DATA.historyRosters&&DATA.historyRosters.length?`offered between ${(()=>{ const h=[...DATA.historyRosters].sort((a,b)=>slugOrd(a)-slugOrd(b)); return `${slugLabel(h[0])} and ${slugLabel(h[h.length-1])}`; })()} or `:""}named in the handbook that aren't on the ${esc(RLABEL.Fall)} or ${esc(RLABEL.Spring)} roster. They're placed in the season they usually run; you can change the semester yourself.</div>`);
   if(state.tab==="Added") parts.push(customForm());
   if(!list.length && state.tab!=="Added") parts.push(`<div class="empty-msg">No courses match. Clear the search or pick another field.</div>`);
   if(!list.length && state.tab==="Added" && !state.custom.length) parts.push(`<div class="empty-msg">Add courses from other departments, transfer credit, or spring seminars missing from this list.</div>`);
   for(const c of list){
     const id=idOf(c), added=taken.has(c.c), fills=fillLabels(c);
-    const meta=[c.cr!=null?`${c.cr} cr`:null, c.who, c.when, c.x&&c.x.length?`Also ${c.x.join(", ")}`:null].filter(Boolean).join(" · ") || (c.unv?"Instructor and time: see roster":"Not on the current rosters");
+    const meta=[c.cr!=null?`${c.cr} cr`:null, c.who, c.when, offeredText(c), c.x&&c.x.length?`Also ${c.x.join(", ")}`:null].filter(Boolean).join(" · ") || (c.unv?"Instructor and time: see roster":"Not on the current rosters");
     const warn=courseWarnings(c);
     const opens=choosing===id?openSlotsFor(c):[];
     parts.push(`<article class="card ${added?"added":""}">
@@ -688,6 +724,7 @@ function renderCatalog(){
       ${added?`<span class="chip ok">In plan</span>`:`<button class="btn primary" data-add="${esc(id)}">Add</button>`}</div>
       <div class="meta">${esc(meta)} ${rosterLink(c)}</div>
       <div class="fills">${c.noslot?"Fills: nothing on its own. Use the fall + spring option to count it.":fills.length?"Fills: "+fills.map(l=>`<span class="chip fill">${esc(l)}</span>`).join(""):"Fills: free elective only"}${c.dbl&&cpActive()?`<span class="chip ok">Meets CP core and Methods · still one class</span>`:c.note?`<span class="chip ok">${esc(c.note)}</span>`:""}${warn.map(w=>`<span class="chip warn">${esc(w)}</span>`).join("")}</div>
+      ${descBlock(c)}
       ${opens.length?`<div class="chooser">Count it toward: ${opens.map((s,i)=>`<button class="btn small ${i===0?"primary":""}" data-add="${esc(id)}" data-slot="${s.id}">${esc(s.label)}</button>`).join("")}<button class="btn small" data-cancel>Cancel</button></div>`:""}
       ${state.tab==="Added"&&!added?`<div><button class="btn small" data-delc="${esc(id)}">Delete course</button></div>`:""}
     </article>`);
@@ -800,13 +837,20 @@ function rosterCode(k){ return {F:"FA",S:"SP",U:"SU"}[k[0]]+k.slice(-2); }
 function nextMainTerm(k){ const y=+k.slice(1); return k[0]==="F" ? "S"+(y+1) : "F"+y; }
 function renderLinks(){
   const cur=nowKey(), nxt=nextMainTerm(cur), base="https://classes.cornell.edu/browse/roster/";
-  const roster=(k,when)=>`<span class="lkgrp"><a class="lk" href="${base}${rosterCode(k)}" target="_blank" rel="noopener"><span class="lk-when">${when}</span>Class Roster · ${termLabel(k)} <span aria-hidden="true">↗</span></a><a class="lk2" href="${base}${rosterCode(k)}/subject/GOVT" target="_blank" rel="noopener">Government courses only</a></span>`;
+  /* Where this semester falls in the student's own program */
+  const progYear=k=>{
+    const y=+k.slice(1), ay=k[0]==="F"?y:y-1, n=ay-state.startYear+1;
+    if(n<1) return "Before your program starts";
+    if(n>state.years) return "After your program ends";
+    return `Your Year ${n}`;
+  };
+  const roster=(k,when)=>`<span class="lkgrp"><a class="lk" href="${base}${rosterCode(k)}" target="_blank" rel="noopener"><span class="lk-when">${when}</span><span class="lk-year">${progYear(k)}</span>Class Roster · ${termLabel(k)} <span aria-hidden="true">↗</span></a><a class="lk2" href="${base}${rosterCode(k)}/subject/GOVT" target="_blank" rel="noopener">Government courses only</a></span>`;
   document.getElementById("links").innerHTML=`<span class="eyebrow">Helpful links${DATA.updated?` · Course list updated ${esc(fmtDay(DATA.updated))}`:""}</span>
     ${roster(cur,"This semester")}${roster(nxt,"Next semester")}
     <span class="lkgrp"><a class="lk" href="https://government.cornell.edu/graduate-student-handbook" target="_blank" rel="noopener"><span class="lk-when">Requirements</span>Graduate Student Handbook <span aria-hidden="true">↗</span></a></span>`;
 }
 
-function render(){ renderPickers(); renderProgress(); renderViews(); if(state.view==="req"){ renderAlerts(); renderReqs(); renderTabs(); renderCatalog(); } else renderTimeline(); }
+function render(){ renderLinks(); renderPickers(); renderProgress(); renderViews(); if(state.view==="req"){ renderAlerts(); renderReqs(); renderTabs(); renderCatalog(); } else renderTimeline(); }
 
 /* ---------- Events ---------- */
 document.addEventListener("click",e=>{
@@ -918,7 +962,6 @@ function copyText(text,msg){
 
 document.getElementById("q").value=state.q||"";
 migrate(); reflow(); normalize(); save();
-renderLinks();
 document.getElementById("totalN").textContent=TOTAL;
 document.getElementById("minorN").textContent=MINOR_TOTAL;
 document.getElementById("notes").innerHTML=(P.notes||[]).map(n=>`<div>${esc(n)}</div>`).join("");
