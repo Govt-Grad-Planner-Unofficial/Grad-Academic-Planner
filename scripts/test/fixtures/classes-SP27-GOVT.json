@@ -1,0 +1,153 @@
+{
+ "status": "success",
+ "data": {
+  "classes": [
+   {
+    "crseId": 1,
+    "subject": "GOVT",
+    "catalogNbr": "6029",
+    "titleShort": "Advanced Regression Analysis",
+    "titleLong": "Advanced Regression Analysis",
+    "enrollGroups": [
+     {
+      "unitsMinimum": 4,
+      "unitsMaximum": 4,
+      "gradingBasis": "GRD",
+      "classSections": [
+       {
+        "ssrComponent": "LEC",
+        "section": "101",
+        "meetings": [
+         {
+          "pattern": "MW",
+          "timeStart": "10:10AM",
+          "timeEnd": "11:25AM",
+          "instructors": [
+           {
+            "firstName": "Alex",
+            "lastName": "Weiss",
+            "netid": "x"
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "simpleCombinations": []
+     }
+    ]
+   },
+   {
+    "crseId": 1,
+    "subject": "GOVT",
+    "catalogNbr": "6053",
+    "titleShort": "Comparative Method in Internat",
+    "titleLong": "Comparative Method in International and Comparative Politics",
+    "enrollGroups": [
+     {
+      "unitsMinimum": 4,
+      "unitsMaximum": 4,
+      "gradingBasis": "GRD",
+      "classSections": [
+       {
+        "ssrComponent": "SEM",
+        "section": "101",
+        "meetings": [
+         {
+          "pattern": "T",
+          "timeStart": "02:00PM",
+          "timeEnd": "04:30PM",
+          "instructors": [
+           {
+            "firstName": "Tom",
+            "lastName": "Pepinsky",
+            "netid": "x"
+           },
+           {
+            "firstName": "Sarah",
+            "lastName": "Thompson",
+            "netid": "x"
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "simpleCombinations": []
+     }
+    ]
+   },
+   {
+    "crseId": 1,
+    "subject": "GOVT",
+    "catalogNbr": "6897",
+    "titleShort": "International Security",
+    "titleLong": "International Security",
+    "enrollGroups": [
+     {
+      "unitsMinimum": 4,
+      "unitsMaximum": 4,
+      "gradingBasis": "GRD",
+      "classSections": [
+       {
+        "ssrComponent": "SEM",
+        "section": "101",
+        "meetings": [
+         {
+          "pattern": "W",
+          "timeStart": "02:00PM",
+          "timeEnd": "04:30PM",
+          "instructors": [
+           {
+            "firstName": "Jessica",
+            "lastName": "Weeks",
+            "netid": "x"
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "simpleCombinations": []
+     }
+    ]
+   },
+   {
+    "crseId": 1,
+    "subject": "GOVT",
+    "catalogNbr": "7937",
+    "titleShort": "Proseminar in Peace Studies",
+    "titleLong": "Proseminar in Peace Studies",
+    "enrollGroups": [
+     {
+      "unitsMinimum": 2,
+      "unitsMaximum": 2,
+      "gradingBasis": "OPT",
+      "classSections": [
+       {
+        "ssrComponent": "SEM",
+        "section": "101",
+        "meetings": [
+         {
+          "pattern": "R",
+          "timeStart": "11:35AM",
+          "timeEnd": "01:15PM",
+          "instructors": [
+           {
+            "firstName": "Rebecca",
+            "lastName": "Slayton",
+            "netid": "x"
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "simpleCombinations": []
+     }
+    ]
+   }
+  ]
+ },
+ "message": null
+}

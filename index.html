@@ -1,0 +1,933 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Unofficial planner for Cornell Government PhD coursework, requirements and timeline.">
+<title>Government PhD Course Planner</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<style>
+/* Base reset (the page runs on its own, so it brings its own) */
+:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);-webkit-text-size-adjust:100%}
+body{margin:0}
+img{max-width:100%}
+[hidden]{display:none!important}
+/* Layout: two views. Requirements = the 12 slots beside the roster catalog. Timeline = academic years as rows, Fall / Spring / Summer as columns. Both stack on phones. */
+:root{
+  --bg:#f7f5f5; --surface:#ffffff; --ink:#1e1b1c; --muted:#6b6467; --line:#e4dfe0;
+  --accent:#b31b1b; --accent-soft:#f7e4e3; --ok:#2c7650; --ok-soft:#e2f1e8; --warn:#9a5b0c; --warn-soft:#fbefdc;
+  --duty:#2d5b86; --duty-soft:#e4edf6;
+  --f-display:"Source Serif 4", Georgia, serif;
+  --f-body:"IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#161415; --surface:#211e1f; --ink:#ede9ea; --muted:#a59d9f; --line:#373133;
+  --accent:#ec6a62; --accent-soft:#3b2221; --ok:#72c79a; --ok-soft:#1d3127; --warn:#e3a959; --warn-soft:#3a2c17;
+  --duty:#8fb9e2; --duty-soft:#1c2935; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#161415; --surface:#211e1f; --ink:#ede9ea; --muted:#a59d9f; --line:#373133;
+  --accent:#ec6a62; --accent-soft:#3b2221; --ok:#72c79a; --ok-soft:#1d3127; --warn:#e3a959; --warn-soft:#3a2c17;
+  --duty:#8fb9e2; --duty-soft:#1c2935; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-body)}
+.wrap{max-width:1240px;margin:0 auto;padding-block:28px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font:600 clamp(1.6rem,3.2vw,2.2rem)/1.15 var(--f-display);margin:0;text-wrap:balance}
+h2{font:600 1.05rem/1.3 var(--f-body);margin:0}
+.eyebrow{font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.mono{font-family:var(--f-mono);font-size:.86em}
+a{color:var(--accent)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+header.top{display:grid;gap:16px;margin-bottom:22px}
+.lede{color:var(--muted);max-width:66ch;margin:6px 0 0}
+.settings{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:flex-end}
+.pickers{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end}
+.pickers label{display:grid;gap:4px}
+.pickers .check{display:flex;gap:6px;align-items:center;padding-bottom:8px;font-size:.88rem}
+.setgroup{display:grid;gap:6px}
+.setgroup>.eyebrow{color:var(--ink)}
+select,input[type=text],input[type=number],input[type=search],textarea{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px 10px;min-width:0}
+.pickers label>span.eyebrow{font-weight:500}
+
+.progress{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:10px;margin-bottom:18px}
+.progress-row{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;justify-content:space-between}
+.big{font:600 1.5rem/1 var(--f-display);font-variant-numeric:tabular-nums}
+.bar{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}
+.bar span{height:10px;border-radius:2px;background:var(--line)}
+.bar span.planned{background:var(--accent-soft);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.bar span.now{background:repeating-linear-gradient(135deg,var(--accent) 0 3px,var(--accent-soft) 3px 6px)}
+.bar span.done{background:var(--accent)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:.82rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+form.restore{display:grid;gap:8px;border-top:1px dashed var(--line);padding-top:10px}
+form.restore textarea{min-height:70px;font-family:var(--f-mono);font-size:.78rem}
+.err{color:var(--accent);font-size:.84rem}
+
+.links{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:18px}
+.links>.eyebrow{flex-basis:100%}
+.lkgrp{display:grid;gap:3px;min-width:0}
+.lk{display:grid;gap:1px;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:7px 12px;font-weight:500;font-size:.9rem}
+.lk:hover{border-color:var(--accent);color:var(--accent)}
+.lk-when{font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.lk2{font-size:.78rem;padding-left:12px}
+.views{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.views .tab{font-size:.98rem;padding:9px 14px}
+
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{display:grid;gap:18px;min-width:0}
+
+.group{display:grid;gap:8px}
+.group-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.count{font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.slot{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:grid;gap:6px;min-width:0}
+.slot.empty{background:transparent;border-style:dashed}
+.slot-top{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.slot-label{font-weight:600;font-size:.9rem}
+.slot-sub{font-size:.8rem;color:var(--muted)}
+.course{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.course .title{min-width:0}
+.offers{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.8rem;color:var(--muted)}
+.offer{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:2px 9px;font-size:.78rem}
+.offer:hover{border-color:var(--accent);color:var(--accent)}
+.slot-tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.slot-tools select{padding:3px 6px;font-size:.8rem}
+.chip{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:1px 8px;font-size:.74rem;font-weight:500;white-space:nowrap}
+.chip.term{background:var(--bg);border:1px solid var(--line);color:var(--muted)}
+.chip.fill{background:var(--accent-soft);color:var(--accent)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.st-past{background:var(--ok-soft);color:var(--ok)}
+.chip.st-now{background:var(--accent);color:#fff}
+.chip.st-unsched{background:var(--warn-soft);color:var(--warn)}
+.x{border:none;background:none;color:var(--muted);font-size:1.1rem;line-height:1;padding:2px 4px}
+.x:hover{color:var(--accent)}
+.hint{font-size:.74rem;color:var(--warn)}
+.slot.virtual{background:var(--accent-soft);border-color:transparent}
+
+.alerts{display:grid;gap:6px}
+.alert{background:var(--warn-soft);color:var(--ink);border-radius:8px;padding:9px 12px;font-size:.86rem}
+.alert b{color:var(--warn)}
+
+.catalog-head{display:grid;gap:10px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.tab{border:none;background:none;padding:8px 10px;border-bottom:2px solid transparent;color:var(--muted);font-weight:500;margin-bottom:-1px}
+.tab[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.filters input[type=search]{flex:1 1 180px}
+.fbtn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:3px 11px;font-size:.82rem}
+.fbtn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.list{display:grid;gap:10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:grid;gap:7px;min-width:0}
+.card.added{opacity:.72}
+.card-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.card h3{margin:0;font-size:.98rem;font-weight:600;line-height:1.35}
+.meta{font-size:.82rem;color:var(--muted)}
+.fills{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:.78rem;color:var(--muted)}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:5px 12px;font-weight:500;white-space:nowrap}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.small{padding:3px 10px;font-size:.82rem}
+.chooser{border-top:1px dashed var(--line);padding-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.84rem}
+.empty-msg{color:var(--muted);font-size:.9rem;padding:12px 0}
+form.custom{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px;display:grid;gap:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>label{display:grid;gap:4px;font-size:.82rem;color:var(--muted);flex:1 1 140px;min-width:0}
+.checks{display:flex;gap:12px;flex-wrap:wrap;font-size:.86rem}
+.btn:disabled{opacity:.45;cursor:default}
+.head-tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.mbar{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.mbar span{height:8px;border-radius:2px;background:var(--line)}
+.mbar span.on{background:var(--accent)}
+form.elect-form{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+form.elect-form input{padding:5px 8px;font-size:.84rem;flex:1 1 130px}
+form.elect-form input:first-child{font-family:var(--f-mono);flex:0 1 150px}
+
+/* Timeline */
+.tl-sum{display:flex;flex-wrap:wrap;gap:10px 28px;margin-bottom:16px}
+.tl-sum div{display:grid;gap:0}
+.tl-sum b{font:600 1.15rem/1.2 var(--f-display);font-variant-numeric:tabular-nums}
+.tl-sum span{font-size:.78rem;color:var(--muted)}
+.ms-panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:12px;margin-bottom:16px}
+.ms-head{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+.ms-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+.ms-row{display:grid;gap:5px;align-content:start;min-width:0}
+.ms-check{display:flex;gap:7px;align-items:center;font-weight:600;font-size:.9rem;cursor:pointer}
+.ms-row input[type=text]{font-family:var(--f-mono);font-size:.86rem;padding:6px 9px;width:100%}
+.ms-row input[type=text]:disabled{opacity:.5}
+.ms-out{font-size:.78rem;color:var(--muted)}
+.ms-out.bad{color:var(--accent)}
+.ms-out.warn{color:var(--warn)}
+.ti.ms{border:1.5px solid var(--ink);border-radius:6px;padding:4px 8px;display:flex;justify-content:space-between;gap:4px 8px;align-items:baseline;flex-wrap:wrap}
+.ti.ms .msn{font-weight:600;font-size:.8rem}
+.tray{border:1px dashed var(--warn);border-radius:8px;padding:10px 12px;display:grid;gap:8px;margin-bottom:16px;background:var(--warn-soft)}
+.tray-row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:.86rem}
+.tl{display:grid;gap:12px}
+.tl-colhead,.tl-year{display:grid;grid-template-columns:104px repeat(2,minmax(0,1fr));gap:8px}
+.tl.summers .tl-colhead,.tl.summers .tl-year{grid-template-columns:104px minmax(0,1fr) minmax(0,1fr) minmax(0,.8fr)}
+.tl-colhead{font-size:.72rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.tl-ylabel{padding-top:8px;display:grid;align-content:start}
+.tl-ylabel b{font:600 1.05rem/1.2 var(--f-display)}
+.tl-ylabel span{font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.term{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px;display:grid;gap:8px;align-content:start;min-width:0}
+.term.past{background:transparent}
+.term.now{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.term-head{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.term-name{font-weight:600;font-size:.88rem}
+.term-name .season{display:none}
+.load{font-size:.74rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.items{display:grid;gap:7px}
+.ti{display:grid;gap:2px;font-size:.82rem;min-width:0}
+.ti .l1{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ti .tt{color:var(--muted);overflow-wrap:anywhere;line-height:1.35}
+.ti select.mini{font-size:.72rem;padding:1px 4px;border-radius:4px;max-width:100%;color:var(--muted)}
+.ti.duty{background:var(--duty-soft);border-radius:6px;padding:5px 6px 5px 8px;display:flex;justify-content:space-between;gap:6px;align-items:flex-start}
+.ti.duty .x{font-size:1rem}
+.dtype{color:var(--duty);font-weight:600;font-size:.78rem}
+.nothing{font-size:.78rem;color:var(--muted)}
+.addduty{border:1px dashed var(--line);background:none;border-radius:6px;padding:3px 8px;font-size:.76rem;color:var(--muted);justify-self:start}
+.addduty:hover{border-color:var(--duty);color:var(--duty)}
+form.duty-form{display:grid;gap:6px;border-top:1px dashed var(--line);padding-top:8px}
+form.duty-form select,form.duty-form input{font-size:.82rem;padding:5px 7px;width:100%}
+.tl-note{font-size:.8rem;color:var(--muted);margin-top:14px;max-width:80ch}
+@media (max-width:760px){
+  .tl-colhead{display:none}
+  .tl-year,.tl.summers .tl-year{grid-template-columns:minmax(0,1fr)}
+  .tl-ylabel{padding-top:6px;grid-auto-flow:column;justify-content:start;gap:10px;align-items:baseline}
+  .term-name .season{display:inline}
+}
+
+footer{margin-top:32px;font-size:.8rem;color:var(--muted);display:grid;gap:6px;max-width:80ch}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:6px;font-size:.86rem;z-index:30}
+@media (prefers-reduced-motion:no-preference){.slot,.card,.term{transition:border-color .15s}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">Cornell Government · Graduate Field · Unofficial planner</div>
+      <h1>Government PhD Course Planner</h1>
+      <p class="lede">Choose courses from the fall and spring rosters. The planner counts each one toward the right requirement, until all 12 are covered. Then place each course in a semester and add teaching and other duties to see your whole PhD on one timeline.</p>
+    </div>
+    <div class="settings">
+      <div class="setgroup">
+        <span class="eyebrow">Your fields</span>
+        <div class="pickers">
+          <label><span class="eyebrow">Major</span><select id="major"></select></label>
+          <label><span class="eyebrow">Minor</span><select id="minor"></select></label>
+          <label class="check"><input type="checkbox" id="mminor"> Methods minor (<span id="minorN">5</span> courses)</label>
+        </div>
+      </div>
+      <div class="setgroup">
+        <span class="eyebrow">Your program</span>
+        <div class="pickers">
+          <label><span class="eyebrow">First semester</span><select id="start"></select></label>
+          <label><span class="eyebrow">Length</span><select id="years"></select></label>
+          <label class="check"><input type="checkbox" id="summers"> Show summers</label>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="progress" aria-label="Progress">
+    <div class="progress-row">
+      <div><span class="big" id="filled">0</span> <span class="count">of <span id="totalN">12</span> required courses chosen · <span id="doneCount">0</span> completed · <span id="nowCount">0</span> in progress</span></div>
+      <div class="actions">
+        <button class="btn" id="copy" type="button">Copy plan for my advisor</button>
+        <button class="btn" id="backup" type="button">Copy backup code</button>
+        <button class="btn" id="restoreBtn" type="button">Restore</button>
+        <button class="btn" id="reset" type="button">Clear plan</button>
+      </div>
+    </div>
+    <div class="bar" id="bar"></div>
+    <div class="legend"><span><i style="background:var(--accent)"></i>Completed</span><span><i style="background:repeating-linear-gradient(135deg,var(--accent) 0 3px,var(--accent-soft) 3px 6px)"></i>This semester</span><span><i style="background:var(--accent-soft);box-shadow:inset 0 0 0 1.5px var(--accent)"></i>Planned</span><span><i style="background:var(--line)"></i>Open</span></div>
+    <form class="restore" id="restoreForm" hidden>
+      <label for="restoreText" class="count">Paste a backup code from this planner. It replaces the plan in this browser.</label>
+      <textarea id="restoreText" spellcheck="false"></textarea>
+      <div class="actions"><button class="btn primary" type="submit">Restore plan</button><button class="btn" type="button" id="restoreCancel">Cancel</button><span class="err" id="restoreErr"></span></div>
+    </form>
+  </section>
+
+  <nav class="links" id="links" aria-label="Helpful links"></nav>
+
+  <div class="views" role="tablist" id="views"></div>
+
+  <div id="view-req" class="grid">
+    <section class="panel" aria-label="Requirements">
+      <div class="alerts" id="alerts"></div>
+      <div id="reqs" class="panel"></div>
+    </section>
+
+    <section class="panel" aria-label="Course catalog">
+      <div class="catalog-head">
+        <div class="tabs" role="tablist" id="tabs"></div>
+        <div class="filters">
+          <input type="search" id="q" placeholder="Search by number, title or instructor" aria-label="Search courses">
+          <div id="fieldFilters" class="filters"></div>
+        </div>
+      </div>
+      <div id="catalog" class="list"></div>
+    </section>
+  </div>
+
+  <section id="view-tl" aria-label="Timeline" hidden>
+    <div class="tl-sum" id="tlSum"></div>
+    <div class="ms-panel" id="ms"></div>
+    <div id="tray"></div>
+    <div id="tl" class="tl"></div>
+    <p class="tl-note" id="tlNote"></p>
+  </section>
+
+  <footer>
+    <div id="dataNote"></div>
+    <div>Fields come from the department's course numbering (the last digit usually marks the field) plus a list of corrections. Courses marked "check field" don't follow the pattern. Your advisor and the Director of Graduate Studies have the final word on what counts.</div>
+    <div id="notes" style="display:grid;gap:6px"></div>
+    <div>Your plan is saved in this browser only. Use "Copy backup code" to move it to another device or browser.</div>
+  </footer>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="data/program.js"></script>
+<script src="data/courses.js"></script>
+<script>
+/* ---------- Program rules (data/program.js) and course list (data/courses.js) ---------- */
+const P = window.PLANNER_PROGRAM;
+const DATA = window.PLANNER_COURSES || {rosters:[]};
+if(!P){ document.body.innerHTML='<p style="padding:24px;font:16px system-ui">The planner couldn\'t load its program rules (data/program.js). If someone just edited that file, a missing comma or quotation mark is the usual cause.</p>'; throw new Error("program.js missing"); }
+const FIELDS = P.fields, REQ = P.requirements;
+const DUTY_TYPES = P.dutyTypes, TEACHING = P.teachingTypes, MILESTONES = P.milestones;
+const TOTAL = P.totalCourses||12, METHODS_REQ = P.methodsRequired??2, MINOR_TOTAL = P.methodsMinorTotal||5, MAXADD = P.maxAdditionalElectives??10;
+
+/* Field and methods tags: the course-number rule first, then the handbook list, then corrections. */
+function tagCourse(raw){
+  const c={...raw};
+  const known=(P.knownCourses||[]).find(k=>k.c===c.c)||{};
+  const rule=(P.courseRules||{})[c.c]||{};
+  c.f=[]; c.m=0;
+  const subj=c.c.split(" ")[0];
+  if(subj===(P.update&&P.update.subject||"GOVT")){
+    const t=(P.numberRule||{})[c.c.slice(-1)];
+    if(t==="methods") c.m=1; else if(t) c.f=[t]; else c.fc=1;
+  }
+  for(const src of [known,rule]) for(const k of ["f","m","mc","fc","dbl","hide"]) if(src[k]!==undefined) c[k]=src[k];
+  if(rule.f!==undefined && rule.fc===undefined) c.fc=0;
+  if(!c.t && known.t) c.t=known.t;
+  return c;
+}
+const ROSTER = {F:(DATA.rosters||[]).find(r=>r.season==="F"), S:(DATA.rosters||[]).find(r=>r.season==="S")};
+function buildList(r,term){
+  const list=(r&&r.courses||[]).map(tagCourse).filter(c=>!c.hide);
+  list.forEach(c=>{ c.term=term; const two=(P.twoSemesterCourses||{})[c.c]; if(two && (c.cr==null||c.cr<3)){ c.noslot=1; c.t=c.t+" (one semester)"; } });
+  return list;
+}
+const FALL = buildList(ROSTER.F,"Fall"), SPRING = buildList(ROSTER.S,"Spring");
+/* Courses that count only as a fall + spring pair become one combined entry. */
+for(const [code,two] of Object.entries(P.twoSemesterCourses||{})){
+  const a=FALL.find(c=>c.c===code), b=SPRING.find(c=>c.c===code), base=a||b;
+  if(!base) continue;
+  const pair={...base, t:base.t.replace(/ \(one semester\)$/,"")+" (fall + spring)", term:"Fall + Spring", cr:(a?a.cr||0:base.cr||0)+(b?b.cr||0:base.cr||0), pair:1, noslot:0, f:two.f||base.f, note:two.note||"", when:base.when?base.when+", both semesters":""};
+  FALL.push(pair); SPRING.push(pair);
+}
+const onRoster=new Set([...FALL,...SPRING].map(c=>c.c));
+const UNSCHED = (P.knownCourses||[]).filter(k=>!onRoster.has(k.c)).map(k=>({...tagCourse(k),term:"Not scheduled"}));
+const ROSTER_CODE = {Fall:ROSTER.F&&ROSTER.F.code, Spring:ROSTER.S&&ROSTER.S.code};
+const RLABEL = {Fall:ROSTER.F?ROSTER.F.label:"Fall", Spring:ROSTER.S?ROSTER.S.label:"Spring"};
+const TABS = [["Fall",RLABEL.Fall],["Spring",RLABEL.Spring],["Not scheduled","Not on current rosters"],["Added","Added by you"]];
+function fmtDay(iso){ if(!iso) return ""; const d=new Date(iso.length===10?iso+"T12:00:00":iso); return isNaN(d)?iso:d.toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"}); }
+
+/* ---------- Semesters ----------
+   A semester key is season letter + calendar year: F2026 = Fall 2026, S2027 = Spring 2027, U2027 = Summer 2027.
+   Academic year 2026–27 runs F2026, S2027, U2027. */
+const SEASON = {F:"Fall",S:"Spring",U:"Summer"};
+const ord = k => +k.slice(1)*3 + {S:0,U:1,F:2}[k[0]];
+const termLabel = k => k ? `${SEASON[k[0]]} ${k.slice(1)}` : "No semester yet";
+function nowKey(){ const d=new Date(), m=d.getMonth()+1, y=d.getFullYear(); return m>=8?"F"+y : m<=5?"S"+y : "U"+y; }
+function thisAY(){ const d=new Date(); return d.getMonth()+1>=8 ? d.getFullYear() : d.getFullYear()-1; }
+function programTerms(){
+  const T=[];
+  for(let i=0;i<state.years;i++){
+    const y=state.startYear+i;
+    T.push({key:"F"+y,year:i}); T.push({key:"S"+(y+1),year:i});
+    if(state.summers) T.push({key:"U"+(y+1),year:i});
+  }
+  return T;
+}
+function termStatus(k){ if(!k) return "unsched"; const a=ord(k), b=ord(nowKey()); return a<b?"past":a===b?"now":"future"; }
+const pairSecond = k => "S"+(+k.slice(1)+1);
+/* Milestone months are stored as "YYYY-MM". */
+const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+function parseMonth(s){
+  s=String(s||"").trim(); if(!s) return "";
+  let m,y,r;
+  if((r=s.match(/^(\d{4})\s*[-\/.]\s*(\d{1,2})$/))){ y=+r[1]; m=+r[2]; }
+  else if((r=s.match(/^(\d{1,2})\s*[-\/.]\s*(\d{2}|\d{4})$/))){ m=+r[1]; y=+r[2]; }
+  else if((r=s.match(/^([a-zA-Z]+)\.?,?\s*'?(\d{2}|\d{4})$/))){ m=MONTHS.findIndex(n=>n.slice(0,3).toLowerCase()===r[1].slice(0,3).toLowerCase())+1; y=+r[2]; }
+  else return null;
+  if(y<100) y+=2000;
+  if(!(m>=1&&m<=12) || y<2000 || y>2100) return null;
+  return `${y}-${String(m).padStart(2,"0")}`;
+}
+const monthLabel = v => v ? `${MONTHS[+v.slice(5)-1]} ${v.slice(0,4)}` : "";
+function monthTerm(v){ const y=+v.slice(0,4), m=+v.slice(5); return m>=8?"F"+y : m<=5?"S"+y : (state.summers?"U"+y:"S"+y); }
+function curMonth(){ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}`; }
+
+/* ---------- State ---------- */
+const KEY="govt-planner-v1";
+let state = {major:"IR", minor:"CP", placed:{}, extras:[], custom:[], tab:"Fall", q:"", ff:"all", dbl:"one",
+             startYear:thisAY(), years:6, summers:true, duties:[], milestones:{}, addl:0, methodsMinor:false, view:"req"};
+try{ const s=JSON.parse(localStorage.getItem(KEY)||"null"); if(s) state=Object.assign(state,s); }catch(e){}
+state.years=Math.min(7,Math.max(3,+state.years||6));
+state.addl=Math.min(MAXADD,Math.max(0,+state.addl||0));
+/* Confirmed rule: GOVT 6053 meets two requirements but is one of the 12 classes, so an extra elective is required. */
+state.dbl="one";
+if(location.hash==="#timeline") state.view="tl";
+if(location.hash==="#requirements") state.view="req";
+let choosing=null, addingDuty=null;
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){} }
+
+const idOf = c => c.c+"|"+c.term;
+function allCourses(){ return [...FALL,...SPRING,...UNSCHED,...state.custom]; }
+/* Find a planned course. If the roster changed since it was planned, match by course number,
+   and fall back to the snapshot saved in the plan so nothing a student planned disappears. */
+function byId(id){
+  const all=allCourses();
+  let c=all.find(x=>idOf(x)===id); if(c) return c;
+  const [code,term]=id.split("|"), wantPair=term==="Fall + Spring";
+  c=all.find(x=>x.c===code && !!x.pair===wantPair && !x.noslot) || all.find(x=>x.c===code && !!x.pair===wantPair);
+  if(c) return c;
+  return SNAPS[id] ? {...SNAPS[id], archived:1} : undefined;
+}
+/* Snapshots of planned courses, kept apart from the plan so re-sorting slots never loses them. */
+const SNAPS={};
+function rememberSnaps(){ [...Object.values(state.placed),...state.extras].forEach(p=>{ if(p.snap) SNAPS[p.id]=p.snap; }); }
+const SNAP_KEYS=["c","t","cr","g","who","when","f","m","mc","fc","dbl","pair","noslot","note","term","season"];
+function snapOf(c){ const o={}; SNAP_KEYS.forEach(k=>{ if(c[k]!==undefined) o[k]=c[k]; }); return o; }
+function byCode(code){ return allCourses().find(c=>c.c===code); }
+const esc = s => String(s??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+
+function seasonOf(c){
+  if(c.pair || c.term==="Fall") return "F";
+  if(c.term==="Spring") return "S";
+  if(c.term==="Added"){ if(c.season) return c.season; if(/^Fall/.test(c.when||"")) return "F"; if(/^Spring/.test(c.when||"")) return "S"; }
+  return null;
+}
+/* Default semester: the next time the course's season comes around within the program. */
+function defaultTerm(c){
+  const s=seasonOf(c); if(!s) return null;
+  const T=programTerms().filter(t=>t.key[0]===s), n=ord(nowKey());
+  const t=T.find(t=>ord(t.key)>=n) || T[T.length-1];
+  return t?t.key:null;
+}
+
+/* ---------- Requirement slots ---------- */
+function slots(){
+  const S=[], {major,minor}=state;
+  const mk=(id,group,r,field)=>{
+    if(r.k==="core"){ const c=byCode(r.code); return {id,group,label:`${field} core`,sub:`${r.code} ${c?c.t:""}`,acc:x=>x.c===r.code,isCore:true}; }
+    if(r.k==="choice") return {id,group,label:`${field} core (2 of 3)`,sub:r.codes.map(c=>c.replace("GOVT ","")).join(", "),acc:x=>r.codes.includes(x.c),isCore:true};
+    return {id,group,label:`${field} ${group==="major"?"elective":"course"}`,sub:r.note||`Any ${FIELDS[field]} seminar`,acc:x=>x.f.includes(field),pairOk:true};
+  };
+  REQ[major].major.forEach((r,i)=>S.push(mk("maj"+i,"major",r,major)));
+  REQ[minor].minor.forEach((r,i)=>S.push(mk("min"+i,"minor",r,minor)));
+  for(let i=0;i<METHODS_REQ;i++) S.push({id:"meth"+i,group:"methods",label:"Methods",sub:"Graduate methods course",acc:x=>!!x.m});
+  const others=Object.keys(FIELDS).filter(f=>f!==major&&f!==minor);
+  S.push({id:"br0",group:"breadth",label:"Breadth",sub:others.map(f=>FIELDS[f]).join(" or "),acc:x=>x.f.some(f=>others.includes(f))});
+  S.push({id:"el0",group:"elective",label:"Free elective",sub:"Any graduate course for 3–4 credits",acc:()=>true});
+  /* Single 2-credit semesters fill nothing; the two-semester pair fills only field electives. */
+  S.forEach(s=>{ const a=s.acc; s.acc=x=> x.noslot ? false : x.pair ? (!!s.pairOk && a(x)) : a(x); });
+  /* Double-counting (GOVT 6053): placed in a core slot it also fills an open Methods slot, and the reverse. */
+  const V=computeVirtual(S);
+  S.forEach(s=>s.virtual=V[s.id]||null);
+  if(state.dbl==="one" && Object.keys(V).length)
+    S.push({id:"el1",group:"elective",label:"Free elective (replaces 6053's second count)",sub:"Required because 6053 meets two requirements but is only one class",acc:x=>!x.noslot&&!x.pair});
+  /* Optional slots beyond the 12 (up to 10), for students who keep taking courses. */
+  for(let i=0;i<state.addl;i++) S.push({id:"ax"+i,group:"additional",label:`Additional elective ${i+1}`,sub:"Optional, beyond the 12",acc:x=>!x.noslot,optional:true});
+  return S;
+}
+function computeVirtual(S){
+  const v={};
+  for(const [sid,p] of Object.entries(state.placed)){
+    const c=byId(p.id); if(!c||!c.dbl) continue;
+    const s=S.find(x=>x.id===sid); if(!s) continue;
+    const free=x=>!state.placed[x.id]&&!v[x.id]&&x.acc(c);
+    const target = s.group==="methods" ? S.find(x=>x.isCore&&free(x)) : s.isCore ? S.find(x=>x.group==="methods"&&free(x)) : null;
+    if(target) v[target.id]=p.id;
+  }
+  return v;
+}
+const GROUPS = () => [
+  ["major",`Major · ${FIELDS[state.major]}`],["minor",`Minor · ${FIELDS[state.minor]}`],
+  ["methods","Methods"],["breadth","Breadth"],["elective","Free elective"],["additional","Additional electives"]];
+
+function placedCodes(){ return new Set([...Object.values(state.placed).map(p=>byId(p.id)?.c),...state.extras.map(p=>byId(p.id)?.c)]); }
+function openSlotsFor(c){ return slots().filter(s=>!state.placed[s.id] && !s.virtual && s.acc(c)); }
+function cpActive(){ return state.major==="CP"||state.minor==="CP"; }
+/* Every chosen course with how it counts. ref is "s:<slot id>" or "x:<index>" for courses beyond the 12. */
+function chosen(){
+  const S=slots(), out=[];
+  for(const s of S){ const p=state.placed[s.id]; if(p){ const c=byId(p.id); if(c){ const also=S.find(v=>v.virtual===p.id); out.push({ref:"s:"+s.id,p,c,label:s.label,also:also?also.label:null}); } } }
+  state.extras.forEach((p,i)=>{ const c=byId(p.id); if(c) out.push({ref:"x:"+i,p,c,label:"Beyond the 12"}); });
+  return out;
+}
+function placementByRef(ref){ const [k,v]=ref.split(":"); return k==="s"?state.placed[v]:state.extras[+v]; }
+
+/* ---------- Actions ---------- */
+function addCourse(id, slotId){
+  const c=byId(id); if(!c || placedCodes().has(c.c)) return;
+  const term=defaultTerm(c);
+  const when=term?`, ${c.pair?termLabel(term)+" + "+termLabel(pairSecond(term)):termLabel(term)}`:"";
+  SNAPS[id]=snapOf(c);
+  if(slotId){ state.placed[slotId]={id,term,snap:SNAPS[id]}; choosing=null; return commit(`${c.c} counted as ${slots().find(s=>s.id===slotId).label}${when}`); }
+  const open=openSlotsFor(c);
+  if(open.length===0){ state.extras.push({id,term,snap:SNAPS[id]}); return commit(`${c.c} added beyond the 12${when}`); }
+  if(open.length===1) return addCourse(id, open[0].id);
+  choosing=id; render();
+}
+function removeSlot(slotId){ delete state.placed[slotId]; commit(); }
+function removeExtra(i){ state.extras.splice(i,1); commit(); }
+function moveSlot(from,to){ state.placed[to]=state.placed[from]; delete state.placed[from]; commit(); }
+function setTerm(ref,val){ const p=placementByRef(ref); if(!p) return; p.term=val||null; const c=byId(p.id); commit(`${c.c} moved to ${val?(c.pair?termLabel(val)+" + "+termLabel(pairSecond(val)):termLabel(val)):"no semester"}`); }
+function reflow(){
+  const order=slots().map(s=>s.id);
+  const list=[...Object.entries(state.placed).sort((a,b)=>order.indexOf(a[0])-order.indexOf(b[0])).map(e=>e[1]),...state.extras];
+  state.placed={}; state.extras=[];
+  for(const p of list){ const c=byId(p.id); if(!c) continue; const open=openSlotsFor(c); if(open.length) state.placed[open[0].id]=p; else state.extras.push(p); }
+}
+/* Keep placements valid when slots appear or disappear (e.g. the extra elective from double-counting). */
+function normalize(){
+  for(const sid of Object.keys(state.placed)){
+    if(!slots().some(s=>s.id===sid)){ const p=state.placed[sid]; delete state.placed[sid]; const c=byId(p.id); const open=c?openSlotsFor(c):[]; if(open.length) state.placed[open[0].id]=p; else state.extras.push(p); }
+  }
+  state.extras=state.extras.filter(p=>{ const c=byId(p.id); const open=c?openSlotsFor(c):[]; if(open.length){ state.placed[open[0].id]=p; return false; } return true; });
+}
+/* Plans saved before semesters existed: give each course its default semester. */
+function migrate(){
+  rememberSnaps();
+  [...Object.values(state.placed),...state.extras].forEach(p=>{ const c=byId(p.id); if(p.term===undefined) p.term=c?defaultTerm(c):null; if(c&&!c.archived) p.snap=snapOf(c); delete p.status; });
+  if(!Array.isArray(state.duties)) state.duties=[];
+  if(!state.milestones || typeof state.milestones!=="object") state.milestones={};
+  MILESTONES.forEach(m=>{ if(!state.milestones[m.k]) state.milestones[m.k]={on:true,date:""}; });
+}
+function commit(msg){ normalize(); save(); render(); if(msg) toast(msg); }
+let tt; function toast(m){ const el=document.getElementById("toast"); el.textContent=m; el.hidden=false; clearTimeout(tt); tt=setTimeout(()=>el.hidden=true,2400); }
+
+/* ---------- Rendering helpers ---------- */
+function rosterLink(c){
+  const r=ROSTER_CODE[c.term]; if(!r || !c.c.includes(" ")) return "";
+  const [s,n]=c.c.split(" ");
+  return `<a href="https://classes.cornell.edu/browse/roster/${r}/class/${encodeURIComponent(s)}/${encodeURIComponent(n)}" target="_blank" rel="noopener">Roster</a>`;
+}
+function courseWarnings(c){
+  const w=[];
+  if(c.noslot) w.push("2 credits: counts only if you take it in both fall and spring");
+  else if(c.cr!=null && c.cr<3) w.push(`${c.cr} credits: counts toward the 12 only with DGS approval`);
+  if(c.g==="SU") w.push("Take it for a letter grade");
+  if(c.g==="SUO") w.push("S/U only; ask whether it can count toward the 12");
+  if(c.mc) w.push("Not on the handbook's methods list; confirm with the DGS");
+  if(c.fc) w.push("Check field with your advisor");
+  return w;
+}
+function seasonWarning(c,term){
+  const s=seasonOf(c); if(!term||!s||c.pair||term[0]===s) return "";
+  return `Usually offered in ${SEASON[s].toLowerCase()}`;
+}
+function fillLabels(c){
+  const seen=new Set();
+  const out=slots().filter(s=>s.acc(c) && s.group!=="elective" && s.group!=="additional").map(s=>s.label.replace(/ \(2 of 3\)/,"")).filter(l=>!seen.has(l)&&seen.add(l));
+  if(state.methodsMinor && c.m && !c.noslot) out.push("Methods minor");
+  return out;
+}
+function termSelect(ref,c,value,cls=""){
+  const T=programTerms().filter(t=>!c.pair||t.key[0]==="F");
+  const lab=k=> c.pair ? `${k.slice(1)}–${String(+k.slice(1)+1).slice(2)} (fall + spring)` : termLabel(k);
+  let opts=`<option value="">${cls?"Move…":"No semester yet"}</option>`;
+  if(value && !T.some(t=>t.key===value)) opts+=`<option value="${value}" selected>${esc(lab(value))} (outside your program)</option>`;
+  opts+=T.map(t=>`<option value="${t.key}" ${t.key===value&&!cls?"selected":""}>${esc(lab(t.key))}</option>`).join("");
+  return `<select class="${cls}" data-term="${ref}" aria-label="Semester for ${esc(c.c)}">${opts}</select>`;
+}
+function statusChip(term){
+  const st=termStatus(term);
+  return st==="past"?`<span class="chip st-past">Completed</span>`:st==="now"?`<span class="chip st-now">This semester</span>`:st==="unsched"?`<span class="chip st-unsched">No semester</span>`:"";
+}
+
+/* ---------- Rendering ---------- */
+function renderPickers(){
+  const mj=document.getElementById("major"), mn=document.getElementById("minor");
+  mj.innerHTML=Object.entries(FIELDS).map(([k,v])=>`<option value="${k}" ${k===state.major?"selected":""}>${v}</option>`).join("");
+  mn.innerHTML=Object.entries(FIELDS).map(([k,v])=>`<option value="${k}" ${k===state.minor?"selected":""} ${k===state.major?"disabled":""}>${v}</option>`).join("");
+  const ay=thisAY(), starts=[]; for(let y=ay-7;y<=ay+2;y++) starts.push(y);
+  document.getElementById("start").innerHTML=starts.map(y=>`<option value="${y}" ${y===state.startYear?"selected":""}>Fall ${y}</option>`).join("");
+  document.getElementById("years").innerHTML=[3,4,5,6,7].map(n=>`<option value="${n}" ${n===state.years?"selected":""}>${n} years</option>`).join("");
+  document.getElementById("summers").checked=!!state.summers;
+  document.getElementById("mminor").checked=!!state.methodsMinor;
+}
+
+function renderProgress(){
+  const S=slots().filter(s=>!s.optional), counted=state.dbl==="two"?S:S.filter(s=>!s.virtual); let filled=0, done=0, now=0;
+  const termFor=s=>{ const p=state.placed[s.id] || (s.virtual && Object.values(state.placed).find(q=>q.id===s.virtual)); if(!p) return undefined; const c=byId(p.id); return c&&c.pair&&p.term?pairSecond(p.term):p.term; };
+  document.getElementById("bar").innerHTML=counted.map(s=>{
+    const t=termFor(s); if(t===undefined) return `<span title="${esc(s.label)}: open"></span>`;
+    filled++; const st=termStatus(t); if(st==="past")done++; if(st==="now")now++;
+    return `<span class="${st==="past"?"done":st==="now"?"now":"planned"}" title="${esc(s.label)}: ${esc(termLabel(t))}"></span>`;
+  }).join("");
+  document.getElementById("filled").textContent=filled;
+  document.getElementById("doneCount").textContent=done;
+  document.getElementById("nowCount").textContent=now;
+}
+
+function renderViews(){
+  document.getElementById("views").innerHTML=[["req","Requirements"],["tl","Timeline"]].map(([k,l])=>`<button class="tab" role="tab" aria-selected="${state.view===k}" data-view="${k}">${l}</button>`).join("");
+  document.getElementById("view-req").hidden=state.view!=="req";
+  document.getElementById("view-tl").hidden=state.view!=="tl";
+}
+
+function renderAlerts(){
+  const a=[];
+  const coreCodes=REQ[state.major].major.filter(r=>r.k==="core").map(r=>r.code).concat(REQ[state.minor].minor.flatMap(r=>r.code?[r.code]:(r.codes||[])));
+  const missing=[...new Set(coreCodes)].filter(code=>!FALL.some(c=>c.c===code)&&!SPRING.some(c=>c.c===code)&&!placedCodes().has(code));
+  if(missing.length) a.push(`<b>Not on the current rosters:</b> ${missing.map(m=>`<span class="mono">${esc(m)}</span> ${esc(byCode(m)?.t||"")}`).join(" and ")} ${missing.length>1?"are":"is"} required for your fields but ${missing.length>1?"aren't":"isn't"} offered in ${esc(RLABEL.Fall)} or ${esc(RLABEL.Spring)}. Ask the DGS when ${missing.length>1?"they'll":"it'll"} next run.`);
+  const ch=chosen();
+  ch.forEach(({c})=>{ const w=courseWarnings(c).filter(x=>!x.startsWith("Check field")); if(w.length) a.push(`<b class="mono">${esc(c.c)}:</b> ${w.join(". ")}.`); });
+  const un=ch.filter(x=>!x.p.term);
+  if(un.length) a.push(`<b>No semester yet:</b> ${un.map(x=>`<span class="mono">${esc(x.c.c)}</span>`).join(", ")}. Pick a semester below or in the Timeline.`);
+  document.getElementById("alerts").innerHTML=a.map(x=>`<div class="alert">${x}</div>`).join("");
+}
+
+/* Methods minor: MINOR_TOTAL methods courses anywhere in the plan (required Methods slots, electives, or beyond the 12). */
+function methodsCount(){ const seen=new Set(); chosen().forEach(x=>{ if(x.c.m) seen.add(x.c.c); }); return [...seen]; }
+function methodsTracker(){
+  const got=methodsCount(), n=Math.min(MINOR_TOTAL,got.length), need=MINOR_TOTAL-n;
+  return `<div class="slot track"><div class="slot-top"><div class="slot-label">Methods minor</div><span class="count">${got.length} of ${MINOR_TOTAL} methods courses</span></div>
+    <div class="mbar" aria-hidden="true">${Array.from({length:MINOR_TOTAL},(_,i)=>i).map(i=>`<span class="${i<n?"on":""}"></span>`).join("")}</div>
+    <div class="slot-sub">${got.length?`Counted: ${got.map(esc).join(", ")}. `:""}${need?`Add ${need} more methods ${need===1?"course":"courses"} as a free or additional elective. Every methods course in your plan counts.`:"Requirement met."}</div>
+    ${need&&state.addl<MAXADD?`<div><button class="btn small" data-addl="+">Add an elective slot</button></div>`:""}</div>`;
+}
+
+function renderReqs(){
+  const S=slots(), out=[];
+  for(const [g,name] of GROUPS()){
+    const gs=S.filter(s=>s.group===g), n=gs.filter(s=>state.placed[s.id]||s.virtual).length;
+    const head = g==="additional"
+      ? `<span class="count head-tools">${state.addl} of ${MAXADD} slots <button class="btn small" data-addl="-" ${state.addl?"":"disabled"}>Remove slot</button><button class="btn small" data-addl="+" ${state.addl>=MAXADD?"disabled":""}>Add slot</button></span>`
+      : `<span class="count">${n} of ${gs.length}</span>`;
+    out.push(`<div class="group"><div class="group-head"><h2>${esc(name)}${g==="additional"?` <span class="count">optional</span>`:""}</h2>${head}</div>`);
+    if(g==="additional" && !gs.length) out.push(`<div class="slot-sub">For courses beyond the 12, common on 6- and 7-year plans. Add up to 10 slots.</div>`);
+    for(const s of gs){
+      const p=state.placed[s.id];
+      if(s.virtual){
+        const c=byId(s.virtual), src=Object.values(state.placed).find(q=>q.id===s.virtual);
+        out.push(`<div class="slot virtual"><div class="slot-label">${esc(s.label)}</div>
+          <div class="course"><span class="mono">${esc(c.c)}</span><span class="title">${esc(c.t)}</span><span class="chip fill">Double-counted</span><span class="chip term">${esc(termLabel(src&&src.term))}</span></div>
+          <div class="slot-sub">${state.dbl==="two"?"Also counts as a second class toward the 12.":"Meets this requirement but is still one class, so an extra free elective has been added below."}</div></div>`);
+      } else if(p){
+        const c=byId(p.id);
+        const moves=S.filter(o=>o.id!==s.id && !state.placed[o.id] && !o.virtual && o.acc(c));
+        const sw=seasonWarning(c,p.term);
+        out.push(`<div class="slot"><div class="slot-top"><div><div class="slot-label">${esc(s.label)}</div>
+          <div class="course"><span class="mono">${esc(c.c)}</span><span class="title">${esc(c.t)}</span>${c.archived?`<span class="chip warn">Not on the current rosters</span>`:""}</div></div>
+          <button class="x" data-rm="${s.id}" aria-label="Remove ${esc(c.c)}">×</button></div>
+          <div class="slot-tools">${termSelect("s:"+s.id,c,p.term)}${statusChip(c.pair&&p.term?pairSecond(p.term):p.term)}${sw?`<span class="chip warn">${sw}</span>`:""}
+          ${moves.length?`<select data-mv="${s.id}" aria-label="Count toward a different requirement"><option value="">Count toward…</option>${moves.map(o=>`<option value="${o.id}">${esc(o.label)}</option>`).join("")}</select>`:""}</div></div>`);
+      } else {
+        const taken=placedCodes();
+        const isEl=s.group==="elective"||s.group==="additional";
+        const offers=isEl?[]:allCourses().filter(c=>s.acc(c)&&!taken.has(c.c));
+        const uniq=[]; const seen=new Set(); offers.forEach(c=>{ if(!seen.has(c.c)){seen.add(c.c);uniq.push(c);} });
+        const shown=uniq.slice(0,6);
+        out.push(`<div class="slot empty"><div><div class="slot-label">${esc(s.label)}</div><div class="slot-sub">${esc(s.sub)}</div></div>
+          ${shown.length?`<div class="offers">Options: ${shown.map(c=>`<button class="offer" data-add="${esc(idOf(c))}" data-slot="${s.id}" title="${esc(c.t)}">${esc(c.c.replace("GOVT ",""))} · ${c.term==="Not scheduled"?"not scheduled":esc(c.term)}</button>`).join("")}${uniq.length>6?` <span>+${uniq.length-6} more in the catalog</span>`:""}</div>`:""}
+          ${isEl?`<form class="elect-form" data-slot="${s.id}"><input type="text" id="ec-${s.id}" placeholder="Course, e.g. SOC 5050" aria-label="Course designation for ${esc(s.label)}" autocomplete="off" required><input type="text" id="et-${s.id}" placeholder="Title (optional)" aria-label="Course title" autocomplete="off"><button class="btn small primary" type="submit">Add</button></form><div class="offers">Any graduate course, in Government or another department. You can also add one from the catalog.</div>`:""}</div>`);
+      }
+    }
+    if(g==="methods" && state.methodsMinor) out.push(methodsTracker());
+    out.push(`</div>`);
+  }
+  if(state.extras.length){
+    out.push(`<div class="group"><div class="group-head"><h2>Beyond the 12</h2><span class="count">${state.extras.length}</span></div>`);
+    state.extras.forEach((p,i)=>{ const c=byId(p.id); if(!c) return; const sw=seasonWarning(c,p.term);
+      out.push(`<div class="slot"><div class="slot-top"><div class="course"><span class="mono">${esc(c.c)}</span><span class="title">${esc(c.t)}</span></div><button class="x" data-rmx="${i}" aria-label="Remove ${esc(c.c)}">×</button></div><div class="slot-tools">${termSelect("x:"+i,c,p.term)}${statusChip(p.term)}${sw?`<span class="chip warn">${sw}</span>`:""}</div></div>`); });
+    out.push(`</div>`);
+  }
+  document.getElementById("reqs").innerHTML=out.join("");
+}
+
+function renderTabs(){
+  document.getElementById("tabs").innerHTML=TABS.map(([k,l])=>`<button class="tab" role="tab" aria-selected="${state.tab===k}" data-tab="${k}">${l}</button>`).join("");
+  const ff=[["all","All"],...Object.keys(FIELDS).map(k=>[k,k]),["m","Methods"]];
+  document.getElementById("fieldFilters").innerHTML=ff.map(([k,l])=>`<button class="fbtn" aria-pressed="${state.ff===k}" data-ff="${k}" title="${esc(FIELDS[k]||l)}">${l}</button>`).join("");
+}
+
+function renderCatalog(){
+  const el=document.getElementById("catalog");
+  let list = state.tab==="Fall"?FALL : state.tab==="Spring"?SPRING : state.tab==="Not scheduled"?UNSCHED : state.custom;
+  const q=state.q.trim().toLowerCase();
+  list=list.filter(c=>(!q || (c.c+" "+c.t+" "+(c.who||"")).toLowerCase().includes(q)) && (state.ff==="all" || (state.ff==="m"?c.m:c.f.includes(state.ff))));
+  const taken=placedCodes(); const parts=[];
+  const rNow=state.tab==="Fall"?ROSTER.F:state.tab==="Spring"?ROSTER.S:null;
+  if(rNow&&rNow.partial) parts.push(`<div class="slot-sub">Partial list: these are the ${esc(rNow.label)} graduate seminars confirmed so far. Add others under "Added by you."</div>`);
+  if((state.tab==="Fall"||state.tab==="Spring")&&!rNow) parts.push(`<div class="slot-sub">This semester's roster hasn't been downloaded yet. Courses from the handbook are under "Not on current rosters."</div>`);
+  if(state.tab==="Not scheduled") parts.push(`<div class="slot-sub">Courses the handbook names that aren't on the ${esc(RLABEL.Fall)} or ${esc(RLABEL.Spring)} roster. You can still plan around them and pick a semester yourself.</div>`);
+  if(state.tab==="Added") parts.push(customForm());
+  if(!list.length && state.tab!=="Added") parts.push(`<div class="empty-msg">No courses match. Clear the search or pick another field.</div>`);
+  if(!list.length && state.tab==="Added" && !state.custom.length) parts.push(`<div class="empty-msg">Add courses from other departments, transfer credit, or spring seminars missing from this list.</div>`);
+  for(const c of list){
+    const id=idOf(c), added=taken.has(c.c), fills=fillLabels(c);
+    const meta=[c.cr!=null?`${c.cr} cr`:null, c.who, c.when, c.x&&c.x.length?`Also ${c.x.join(", ")}`:null].filter(Boolean).join(" · ") || (c.unv?"Instructor and time: see roster":"Not on the current rosters");
+    const warn=courseWarnings(c);
+    const opens=choosing===id?openSlotsFor(c):[];
+    parts.push(`<article class="card ${added?"added":""}">
+      <div class="card-top"><div style="min-width:0"><div class="meta"><span class="mono">${esc(c.c)}</span></div><h3>${esc(c.t)}</h3></div>
+      ${added?`<span class="chip ok">In plan</span>`:`<button class="btn primary" data-add="${esc(id)}">Add</button>`}</div>
+      <div class="meta">${esc(meta)} ${rosterLink(c)}</div>
+      <div class="fills">${c.noslot?"Fills: nothing on its own. Use the fall + spring option to count it.":fills.length?"Fills: "+fills.map(l=>`<span class="chip fill">${esc(l)}</span>`).join(""):"Fills: free elective only"}${c.dbl&&cpActive()?`<span class="chip ok">Meets CP core and Methods · still one class</span>`:c.note?`<span class="chip ok">${esc(c.note)}</span>`:""}${warn.map(w=>`<span class="chip warn">${esc(w)}</span>`).join("")}</div>
+      ${opens.length?`<div class="chooser">Count it toward: ${opens.map((s,i)=>`<button class="btn small ${i===0?"primary":""}" data-add="${esc(id)}" data-slot="${s.id}">${esc(s.label)}</button>`).join("")}<button class="btn small" data-cancel>Cancel</button></div>`:""}
+      ${state.tab==="Added"&&!added?`<div><button class="btn small" data-delc="${esc(id)}">Delete course</button></div>`:""}
+    </article>`);
+  }
+  el.innerHTML=parts.join("");
+}
+
+function customForm(){
+  return `<form class="custom" id="customForm">
+    <h2>Add a course</h2>
+    <div class="row"><label>Course number<input type="text" id="cc" placeholder="SOC 5050" required></label><label style="flex:2 1 220px">Title<input type="text" id="ct" placeholder="Statistics for Sociological Research" required></label></div>
+    <div class="row"><label>Usually offered<select id="cterm"><option value="F">Fall</option><option value="S">Spring</option><option value="">Varies</option></select></label><label>Credits<input type="number" id="ccr" min="1" max="6" value="4"></label></div>
+    <div class="checks">${Object.entries(FIELDS).map(([k,v])=>`<label><input type="checkbox" id="cf-${k}" value="${k}"> ${v}</label>`).join("")}<label><input type="checkbox" id="cm"> Methods</label></div>
+    <div><button class="btn primary" type="submit">Add to catalog</button></div>
+  </form>`;
+}
+
+/* ---------- Timeline ---------- */
+function termContents(){
+  const map={};
+  const box=k=>(map[k]=map[k]||{courses:[],duties:[],ms:[]});
+  const put=(k,item)=>{ box(k).courses.push(item); };
+  chosen().forEach(x=>{
+    if(!x.p.term) return;
+    if(x.c.pair){ put(x.p.term,{...x,half:"Fall half",cr:2}); put(pairSecond(x.p.term),{...x,half:"Spring half",cr:2,secondHalf:true}); }
+    else put(x.p.term,{...x,cr:x.c.cr});
+  });
+  state.duties.forEach(d=>{ box(d.term).duties.push(d); });
+  MILESTONES.forEach(m=>{ const s=state.milestones[m.k]; if(s&&s.on&&s.date) box(monthTerm(s.date)).ms.push({name:m.name,date:s.date}); });
+  Object.values(map).forEach(b=>b.ms.sort((a,b)=>a.date<b.date?-1:1));
+  return map;
+}
+function msInfo(k){
+  const s=state.milestones[k];
+  if(!s.on) return {t:"Not planned",c:""};
+  if(!s.date) return {t:"Type a month and year to place it on the timeline",c:""};
+  const term=monthTerm(s.date), hit=programTerms().find(x=>x.key===term);
+  if(!hit) return {t:`${termLabel(term)} is outside your program years`,c:"warn"};
+  return {t:`${termLabel(term)} · Year ${hit.year+1}${s.date<curMonth()?" · done":""}`,c:""};
+}
+function updateMsRow(k){
+  const s=state.milestones[k], i=msInfo(k), out=document.getElementById("mso-"+k), inp=document.getElementById("msd-"+k);
+  out.textContent=i.t; out.className="ms-out "+i.c; inp.disabled=!s.on;
+}
+function renderMilestones(){
+  document.getElementById("ms").innerHTML=`<div class="ms-head"><h2>Milestones</h2><span class="count">Check the ones you're planning and type a month and year, like May 2028.</span></div>
+  <div class="ms-grid">${MILESTONES.map(m=>{ const s=state.milestones[m.k], i=msInfo(m.k);
+    return `<div class="ms-row"><label class="ms-check"><input type="checkbox" id="mson-${m.k}" data-mson="${m.k}" ${s.on?"checked":""}> ${esc(m.name)}</label>
+      <input type="text" id="msd-${m.k}" data-msd="${m.k}" value="${esc(monthLabel(s.date))}" placeholder="Month Year" aria-label="${esc(m.name)} month and year" autocomplete="off" ${s.on?"":"disabled"}>
+      <span class="ms-out ${i.c}" id="mso-${m.k}">${esc(i.t)}</span>${m.hint?`<span class="slot-sub">${esc(m.hint)}</span>`:""}</div>`; }).join("")}</div>`;
+}
+function renderTimeline(){ renderMilestones(); renderTimelineBody(); }
+function renderTimelineBody(){
+  const T=programTerms(), M=termContents(), ch=chosen();
+  // Summary
+  const scheduled=ch.filter(x=>x.p.term).map(x=>x.c.pair?pairSecond(x.p.term):x.p.term).sort((a,b)=>ord(a)-ord(b));
+  const firsts=ch.filter(x=>x.p.term).map(x=>x.p.term).sort((a,b)=>ord(a)-ord(b));
+  const teachTerms=new Set(state.duties.filter(d=>TEACHING.includes(d.type)).map(d=>d.term));
+  const un=ch.filter(x=>!x.p.term);
+  const end=termLabel("S"+(state.startYear+state.years));
+  document.getElementById("tlSum").innerHTML=[
+    [scheduled.length?`${termLabel(firsts[0])} – ${termLabel(scheduled[scheduled.length-1])}`:"Not started","Coursework span"],
+    [String(teachTerms.size),teachTerms.size===1?"Semester teaching":"Semesters teaching"],
+    (()=>{ const on=MILESTONES.filter(m=>state.milestones[m.k].on), dated=on.filter(m=>state.milestones[m.k].date).sort((a,b)=>state.milestones[a.k].date<state.milestones[b.k].date?-1:1), next=dated.find(m=>state.milestones[m.k].date>=curMonth());
+      return [next?`${next.name} · ${monthLabel(state.milestones[next.k].date)}`:dated.length&&dated.length===on.length?"All done":"None dated yet","Next milestone"]; })(),
+    [`Fall ${state.startYear} – ${end}`,"Program window"]
+  ].map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("");
+  // Unscheduled tray (also catches semesters outside the program window)
+  const keys=new Set(T.map(t=>t.key));
+  const stray=ch.filter(x=>x.p.term && !keys.has(x.p.term));
+  const trayItems=[...un,...stray];
+  document.getElementById("tray").innerHTML=trayItems.length?`<div class="tray"><b class="count" style="color:var(--warn)">${trayItems.length} chosen ${trayItems.length===1?"course needs":"courses need"} a semester inside your program</b>${trayItems.map(x=>`<div class="tray-row"><span class="mono">${esc(x.c.c)}</span><span>${esc(x.c.t)}</span><span class="chip fill">${esc(x.label)}</span>${termSelect(x.ref,x.c,x.p.term)}</div>`).join("")}</div>`:"";
+  // Grid
+  const cols=state.summers?["Fall","Spring","Summer"]:["Fall","Spring"];
+  const tl=document.getElementById("tl");
+  tl.className="tl"+(state.summers?" summers":"");
+  const rows=[`<div class="tl-colhead" aria-hidden="true"><span></span>${cols.map(c=>`<span>${c}</span>`).join("")}</div>`];
+  for(let i=0;i<state.years;i++){
+    const y=state.startYear+i, cells=T.filter(t=>t.year===i);
+    rows.push(`<div class="tl-year"><div class="tl-ylabel"><b>Year ${i+1}</b><span>${y}–${String(y+1).slice(2)}</span></div>${cells.map(t=>termCell(t.key,M[t.key])).join("")}</div>`);
+  }
+  tl.innerHTML=rows.join("");
+}
+function termCell(k,box){
+  box=box||{courses:[],duties:[],ms:[]};
+  const st=termStatus(k), courses=box.courses, duties=box.duties, ms=box.ms||[];
+  const mi=ms.map(m=>`<div class="ti ms"><span class="msn">${esc(m.name)}</span><span class="mono">${esc(monthLabel(m.date))}</span></div>`).join("");
+  const crKnown=courses.reduce((a,x)=>a+(x.cr||0),0), crUnknown=courses.some(x=>x.cr==null);
+  const load=courses.length?`${courses.length} ${courses.length===1?"course":"courses"} · ${crKnown}${crUnknown?"+":""} cr`:"";
+  const stChip=st==="past"?`<span class="chip st-past">Done</span>`:st==="now"?`<span class="chip st-now">Now</span>`:"";
+  const ci=courses.map(x=>{
+    const sw=seasonWarning(x.c,k);
+    return `<div class="ti"><div class="l1"><span class="mono">${esc(x.c.c)}</span><span class="chip fill">${esc(x.label)}</span>${x.also?`<span class="chip fill">${esc(x.also)}</span>`:""}${x.half?`<span class="chip term">${x.half}</span>`:""}${sw?`<span class="chip warn">${sw}</span>`:""}</div>
+      <div class="tt">${esc(x.c.t.replace(/ \((one semester|fall \+ spring)\)/,""))}</div>
+      ${x.secondHalf?"":termSelect(x.ref,x.c,x.p.term,"mini")}</div>`;
+  }).join("");
+  const di=duties.map(d=>`<div class="ti duty"><div><div class="dtype">${esc(d.type)}</div>${d.note?`<div class="tt">${esc(d.note)}</div>`:""}</div><button class="x" data-rmd="${esc(d.id)}" aria-label="Remove ${esc(d.type)}">×</button></div>`).join("");
+  const form = addingDuty===k ? `<form class="duty-form" id="dutyForm" data-term="${k}">
+      <select id="dtype" aria-label="Duty type">${DUTY_TYPES.map(t=>`<option>${esc(t)}</option>`).join("")}</select>
+      <input type="text" id="dnote" placeholder="Details, e.g. TA for GOVT 1817" aria-label="Details">
+      <div class="actions"><button class="btn small primary" type="submit">Add</button><button class="btn small" type="button" data-canceld>Cancel</button></div></form>`
+    : `<button class="addduty" data-addduty="${k}">+ Duty or milestone</button>`;
+  return `<div class="term ${st==="past"?"past":st==="now"?"now":""}"><div class="term-head"><span class="term-name"><span class="season">${SEASON[k[0]]} </span>${k.slice(1)}</span>${stChip}</div>
+    ${load?`<div class="load">${load}</div>`:""}
+    <div class="items">${mi}${ci}${di}${!courses.length&&!duties.length&&!ms.length&&addingDuty!==k?`<div class="nothing">Nothing planned</div>`:""}</div>${form}</div>`;
+}
+
+/* Helpful links: the current and next fall/spring rosters follow today's date. Cornell roster codes look like FA26, SP27, SU27. */
+function rosterCode(k){ return {F:"FA",S:"SP",U:"SU"}[k[0]]+k.slice(-2); }
+function nextMainTerm(k){ const y=+k.slice(1); return k[0]==="F" ? "S"+(y+1) : "F"+y; }
+function renderLinks(){
+  const cur=nowKey(), nxt=nextMainTerm(cur), base="https://classes.cornell.edu/browse/roster/";
+  const roster=(k,when)=>`<span class="lkgrp"><a class="lk" href="${base}${rosterCode(k)}" target="_blank" rel="noopener"><span class="lk-when">${when}</span>Class Roster · ${termLabel(k)} <span aria-hidden="true">↗</span></a><a class="lk2" href="${base}${rosterCode(k)}/subject/GOVT" target="_blank" rel="noopener">Government courses only</a></span>`;
+  document.getElementById("links").innerHTML=`<span class="eyebrow">Helpful links${DATA.updated?` · Course list updated ${esc(fmtDay(DATA.updated))}`:""}</span>
+    ${roster(cur,"This semester")}${roster(nxt,"Next semester")}
+    <span class="lkgrp"><a class="lk" href="https://government.cornell.edu/graduate-student-handbook" target="_blank" rel="noopener"><span class="lk-when">Requirements</span>Graduate Student Handbook <span aria-hidden="true">↗</span></a></span>`;
+}
+
+function render(){ renderPickers(); renderProgress(); renderViews(); if(state.view==="req"){ renderAlerts(); renderReqs(); renderTabs(); renderCatalog(); } else renderTimeline(); }
+
+/* ---------- Events ---------- */
+document.addEventListener("click",e=>{
+  const t=e.target.closest("button"); if(!t) return;
+  if(t.dataset.add!=null) addCourse(t.dataset.add, t.dataset.slot);
+  else if(t.dataset.rm) removeSlot(t.dataset.rm);
+  else if(t.dataset.rmx!=null) removeExtra(+t.dataset.rmx);
+  else if(t.dataset.addl){ state.addl=Math.min(MAXADD,Math.max(0,state.addl+(t.dataset.addl==="+"?1:-1))); commit(t.dataset.addl==="+"?`Elective slot added (${state.addl} of ${MAXADD})`:"Elective slot removed"); }
+  else if(t.dataset.view){ state.view=t.dataset.view; addingDuty=null; save(); render(); }
+  else if(t.dataset.tab){ state.tab=t.dataset.tab; choosing=null; save(); render(); }
+  else if(t.dataset.ff){ state.ff=t.dataset.ff; save(); renderTabs(); renderCatalog(); }
+  else if(t.dataset.cancel!=null){ choosing=null; renderCatalog(); }
+  else if(t.dataset.delc){ state.custom=state.custom.filter(c=>idOf(c)!==t.dataset.delc); commit("Course deleted"); }
+  else if(t.dataset.addduty){ addingDuty=t.dataset.addduty; renderTimeline(); const s=document.getElementById("dtype"); if(s) s.focus(); }
+  else if(t.dataset.canceld!=null){ addingDuty=null; renderTimeline(); }
+  else if(t.dataset.rmd){ state.duties=state.duties.filter(d=>d.id!==t.dataset.rmd); commit("Removed"); }
+  else if(t.id==="reset"){ if(t.dataset.armed){ state.placed={}; state.extras=[]; state.duties=[]; state.milestones={}; migrate(); delete t.dataset.armed; t.textContent="Clear plan"; commit("Plan cleared"); } else { t.dataset.armed="1"; t.textContent="Click again to clear"; setTimeout(()=>{delete t.dataset.armed; t.textContent="Clear plan";},3000);} }
+  else if(t.id==="copy") copyText(planText(),"Plan copied");
+  else if(t.id==="backup") copyText(backupCode(),"Backup code copied");
+  else if(t.id==="restoreBtn"){ const f=document.getElementById("restoreForm"); f.hidden=!f.hidden; if(!f.hidden) document.getElementById("restoreText").focus(); }
+  else if(t.id==="restoreCancel"){ document.getElementById("restoreForm").hidden=true; document.getElementById("restoreErr").textContent=""; }
+});
+document.addEventListener("change",e=>{
+  const t=e.target;
+  if(t.id==="major"){ state.major=t.value; if(state.minor===state.major) state.minor=Object.keys(FIELDS).find(k=>k!==state.major); reflow(); commit("Requirements updated"); }
+  else if(t.id==="minor"){ state.minor=t.value; reflow(); commit("Requirements updated"); }
+  else if(t.id==="start"){ state.startYear=+t.value; commit(`Program starts Fall ${t.value}`); }
+  else if(t.id==="years"){ state.years=+t.value; commit(`Program length set to ${t.value} years`); }
+  else if(t.id==="mminor"){ state.methodsMinor=t.checked; commit(t.checked?`Methods minor added: ${MINOR_TOTAL} methods courses`:"Methods minor removed"); }
+  else if(t.id==="summers"){ state.summers=t.checked; commit(t.checked?"Summers shown":"Summers hidden"); }
+  else if(t.dataset.mson){ const k=t.dataset.mson; state.milestones[k].on=t.checked; save(); updateMsRow(k); renderTimelineBody(); }
+  else if(t.dataset.msd){
+    const k=t.dataset.msd, v=parseMonth(t.value), out=document.getElementById("mso-"+k);
+    if(v===null){ out.textContent="Use a month and year, like May 2028 or 5/2028"; out.className="ms-out bad"; return; }
+    state.milestones[k].date=v; t.value=monthLabel(v); save(); updateMsRow(k); renderTimelineBody();
+    if(v) toast(`${MILESTONES.find(m=>m.k===k).name}: ${monthLabel(v)}`);
+  }
+  else if(t.dataset.term){ if(t.classList.contains("mini")&&!t.value) return; setTerm(t.dataset.term, t.value); }
+  else if(t.dataset.mv && t.value) moveSlot(t.dataset.mv, t.value);
+});
+document.getElementById("q").addEventListener("input",e=>{ state.q=e.target.value; renderCatalog(); });
+document.addEventListener("submit",e=>{
+  e.preventDefault();
+  const f=e.target;
+  if(f.id==="customForm"){
+    const code=document.getElementById("cc").value.trim().toUpperCase().replace(/\s+/g," "), title=document.getElementById("ct").value.trim();
+    if(!code||!title) return;
+    const season=document.getElementById("cterm").value||null;
+    const c={c:code,t:title,term:"Added",season,cr:+document.getElementById("ccr").value||null,f:Object.keys(FIELDS).filter(k=>document.getElementById("cf-"+k).checked),m:document.getElementById("cm").checked?1:0,who:"",when:season?`Usually ${SEASON[season].toLowerCase()}`:"Offered in varying semesters"};
+    if(allCourses().some(x=>x.c===c.c&&x.term==="Added")){ toast(`${code} is already in your list`); return; }
+    state.custom.push(c); commit(`${code} added to the catalog`);
+  } else if(f.classList.contains("elect-form")){
+    const sid=f.dataset.slot, slot=slots().find(s=>s.id===sid); if(!slot) return;
+    const raw=document.getElementById("ec-"+sid).value, title=document.getElementById("et-"+sid).value.trim();
+    const code=raw.trim().toUpperCase().replace(/\s+/g," ").replace(/^([A-Z&]+)\s*(\d)/,"$1 $2");
+    if(!/^[A-Z&]{2,8} \d{3,4}[A-Z]?$/.test(code)){ toast("Enter a course designation like SOC 5050"); return; }
+    if(placedCodes().has(code)){ toast(`${code} is already in your plan`); return; }
+    const match=allCourses().filter(c=>c.c===code);
+    let c=match.find(x=>slot.acc(x));
+    if(!c && match.length){ toast(`${code} can't fill this slot on its own. Add it from the catalog instead.`); return; }
+    if(!c){ c={c:code,t:title||"Free elective",term:"Added",season:null,cr:null,f:[],m:0,who:"",when:"Entered as a free elective"}; state.custom.push(c); }
+    addCourse(idOf(c), sid);
+  } else if(f.id==="dutyForm"){
+    const type=document.getElementById("dtype").value, note=document.getElementById("dnote").value.trim(), term=f.dataset.term;
+    state.duties.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),term,type,note});
+    addingDuty=null; commit(`${type} added to ${termLabel(term)}`);
+  } else if(f.id==="restoreForm"){
+    const err=document.getElementById("restoreErr");
+    try{
+      const raw=document.getElementById("restoreText").value.trim();
+      const data=JSON.parse(decodeURIComponent(escape(atob(raw))));
+      if(!data || typeof data!=="object" || !data.placed || !REQ[data.major]) throw 0;
+      const keep={tab:state.tab,q:state.q,ff:state.ff,view:state.view};
+      state=Object.assign({extras:[],custom:[],duties:[],milestones:{},addl:0,methodsMinor:false,startYear:thisAY(),years:6,summers:true},data,keep,{dbl:"one"});
+      state.addl=Math.min(MAXADD,Math.max(0,+state.addl||0));
+      migrate(); f.hidden=true; err.textContent=""; document.getElementById("restoreText").value="";
+      commit("Plan restored");
+    }catch(x){ err.textContent="That code couldn't be read. Copy the whole code from \"Copy backup code\" and paste it again."; }
+  }
+});
+
+function backupCode(){
+  const {major,minor,placed,extras,custom,dbl,startYear,years,summers,duties,milestones,addl,methodsMinor}=state;
+  return btoa(unescape(encodeURIComponent(JSON.stringify({major,minor,placed,extras,custom,dbl,startYear,years,summers,duties,milestones,addl,methodsMinor}))));
+}
+function planText(){
+  const S=slots(), lines=[`Government PhD plan: ${FIELDS[state.major]} major, ${FIELDS[state.minor]} minor`,`Program: Fall ${state.startYear} start, ${state.years} years`,""];
+  if(cpActive()) lines.push("GOVT 6053 meets both a Comparative core and a Methods requirement but counts as one class, so one extra free elective is included","");
+  lines.push("REQUIREMENTS");
+  if(state.methodsMinor){ const m=methodsCount(); lines.push(`Methods minor: ${m.length} of ${MINOR_TOTAL} methods courses${m.length?" ("+m.join(", ")+")":""}`); }
+  for(const [g,name] of GROUPS()){ lines.push(name); S.filter(s=>s.group===g).forEach(s=>{ const p=state.placed[s.id]||(s.virtual&&Object.values(state.placed).find(q=>q.id===s.virtual)); const c=p&&byId(p.id); if(s.optional&&!c) return; lines.push(`  ${s.label}: ${c?`${c.c} ${c.t} (${s.virtual?"double-counted, ":""}${c.pair&&p.term?termLabel(p.term)+" + "+termLabel(pairSecond(p.term)):termLabel(p.term)})`:"open"}`); }); }
+  if(state.extras.length){ lines.push("Beyond the 12"); state.extras.forEach(p=>{const c=byId(p.id); if(c) lines.push(`  ${c.c} ${c.t} (${termLabel(p.term)})`);}); }
+  lines.push("","MILESTONES");
+  MILESTONES.forEach(m=>{ const s=state.milestones[m.k]; if(s&&s.on) lines.push(`  ${m.name}: ${s.date?monthLabel(s.date):"date not set"}`); });
+  lines.push("","BY SEMESTER");
+  const M=termContents();
+  programTerms().forEach(t=>{ const b=M[t.key]; if(!b) return;
+    lines.push(termLabel(t.key));
+    b.courses.forEach(x=>lines.push(`  ${x.c.c} ${x.c.t.replace(/ \((one semester|fall \+ spring)\)/,"")}${x.half?" ("+x.half.toLowerCase()+")":""} [${x.label}${x.also?" + "+x.also:""}]`));
+    b.ms.forEach(m=>lines.push(`  ${m.name} (${monthLabel(m.date)})`));
+    b.duties.forEach(d=>lines.push(`  ${d.type}${d.note?": "+d.note:""}`));
+  });
+  return lines.join("\n");
+}
+function copyText(text,msg){
+  const fallback=()=>{ const ta=document.createElement("textarea"); ta.value=text; ta.style.cssText="position:fixed;inset:20% 5% auto;height:50%;z-index:20"; document.body.appendChild(ta); ta.select(); toast("Select all and copy, then click outside to close"); ta.addEventListener("blur",()=>ta.remove()); ta.focus(); };
+  try{ navigator.clipboard.writeText(text).then(()=>toast(msg),fallback); }catch(err){ fallback(); }
+}
+
+document.getElementById("q").value=state.q||"";
+migrate(); reflow(); normalize(); save();
+renderLinks();
+document.getElementById("totalN").textContent=TOTAL;
+document.getElementById("minorN").textContent=MINOR_TOTAL;
+document.getElementById("notes").innerHTML=(P.notes||[]).map(n=>`<div>${esc(n)}</div>`).join("");
+{ const base="https://classes.cornell.edu/browse/roster/", subj=(P.update&&P.update.subject)||"GOVT";
+  const rl=[ROSTER.F,ROSTER.S].filter(Boolean).map(r=>`<a href="${base}${r.code}/subject/${subj}" target="_blank" rel="noopener">${esc(r.label)}</a>`).join(" and ");
+  document.getElementById("dataNote").innerHTML=`Requirements follow the <a href="https://government.cornell.edu/graduate-student-handbook" target="_blank" rel="noopener">Graduate Student Handbook</a>. Courses come from the ${rl||"Cornell"} class ${rl.includes(" and ")?"rosters":"roster"}${DATA.source==="manual"?", entered by hand":", downloaded automatically"}${DATA.updated?` (last updated ${esc(fmtDay(DATA.updated))})`:""}.`;
+  const latest=[ROSTER.F,ROSTER.S].filter(Boolean).map(r=>r.label).pop();
+  document.getElementById("tlNote").textContent=`Semesters after ${latest||"the current rosters"} assume courses keep running in the same season, which the department's offerings mostly do. Check each year's roster before you enroll. Milestone dates are the ones you enter. Exam periods differ by field, so confirm yours with your field's faculty.`; }
+render();
+</script>
+</body>
+</html>

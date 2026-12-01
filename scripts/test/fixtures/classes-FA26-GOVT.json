@@ -1,0 +1,311 @@
+{
+ "status": "success",
+ "data": {
+  "classes": [
+   {
+    "crseId": 1,
+    "subject": "GOVT",
+    "catalogNbr": "1111",
+    "titleShort": "Introduction to American Gover",
+    "titleLong": "Introduction to American Government",
+    "enrollGroups": [
+     {
+      "unitsMinimum": 4,
+      "unitsMaximum": 4,
+      "gradingBasis": "GRD",
+      "classSections": [
+       {
+        "ssrComponent": "LEC",
+        "section": "101",
+        "meetings": [
+         {
+          "pattern": "M",
+          "timeStart": "02:00PM",
+          "timeEnd": "04:30PM",
+          "instructors": [
+           {
+            "firstName": "Anne",
+            "lastName": "Smith",
+            "netid": "x"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "ssrComponent": "DIS",
+        "section": "201",
+        "meetings": [
+         {
+          "pattern": "W",
+          "timeStart": "12:20PM",
+          "timeEnd": "01:10PM",
+          "instructors": []
+         }
+        ]
+       }
+      ],
+      "simpleCombinations": []
+     }
+    ]
+   },
+   {
+    "crseId": 1,
+    "subject": "GOVT",
+    "catalogNbr": "6019",
+    "titleShort": "Introduction to Probability an",
+    "titleLong": "Introduction to Probability and Applied Statistics",
+    "enrollGroups": [
+     {
+      "unitsMinimum": 4,
+      "unitsMaximum": 4,
+      "gradingBasis": "GRD",
+      "classSections": [
+       {
+        "ssrComponent": "LEC",
+        "section": "101",
+        "meetings": [
+         {
+          "pattern": "F",
+          "timeStart": "02:00PM",
+          "timeEnd": "04:30PM",
+          "instructors": [
+           {
+            "firstName": "Mira",
+            "lastName": "Sands",
+            "netid": "x"
+           }
+          ]
+         }
+        ]
+       },
+       {
+        "ssrComponent": "DIS",
+        "section": "201",
+        "meetings": [
+         {
+          "pattern": "W",
+          "timeStart": "12:20PM",
+          "timeEnd": "01:10PM",
+          "instructors": []
+         }
+        ]
+       }
+      ],
+      "simpleCombinations": []
+     }
+    ]
+   },
+   {
+    "crseId": 1,
+    "subject": "GOVT",
+    "catalogNbr": "6067",
+    "titleShort": "Field Seminar in International",
+    "titleLong": "Field Seminar in International Relations",
+    "enrollGroups": [
+     {
+      "unitsMinimum": 4,
+      "unitsMaximum": 4,
+      "gradingBasis": "GRD",
+      "classSections": [
+       {
+        "ssrComponent": "SEM",
+        "section": "101",
+        "meetings": [
+         {
+          "pattern": "M",
+          "timeStart": "11:15AM",
+          "timeEnd": "01:45PM",
+          "instructors": [
+           {
+            "firstName": "Sarah",
+            "lastName": "Kreps",
+            "netid": "x"
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "simpleCombinations": []
+     }
+    ]
+   },
+   {
+    "crseId": 1,
+    "subject": "GOVT",
+    "catalogNbr": "6543",
+    "titleShort": "Fascism, Nationalism and Popul",
+    "titleLong": "Fascism, Nationalism and Populism",
+    "enrollGroups": [
+     {
+      "unitsMinimum": 3,
+      "unitsMaximum": 3,
+      "gradingBasis": "GRD",
+      "classSections": [
+       {
+        "ssrComponent": "SEM",
+        "section": "101",
+        "meetings": [
+         {
+          "pattern": "W",
+          "timeStart": "02:00PM",
+          "timeEnd": "04:30PM",
+          "instructors": [
+           {
+            "firstName": "Mabel",
+            "lastName": "Berezin",
+            "netid": "x"
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "simpleCombinations": [
+       {
+        "subject": "SOC",
+        "catalogNbr": "6510"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "crseId": 1,
+    "subject": "GOVT",
+    "catalogNbr": "6857",
+    "titleShort": "International Political Econom",
+    "titleLong": "International Political Economy",
+    "enrollGroups": [
+     {
+      "unitsMinimum": 4,
+      "unitsMaximum": 4,
+      "gradingBasis": "GRD",
+      "classSections": [
+       {
+        "ssrComponent": "SEM",
+        "section": "101",
+        "meetings": [
+         {
+          "pattern": "T",
+          "timeStart": "02:00PM",
+          "timeEnd": "04:30PM",
+          "instructors": [
+           {
+            "firstName": "Jonathan",
+            "lastName": "Kirshner",
+            "netid": "x"
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "simpleCombinations": []
+     }
+    ]
+   },
+   {
+    "crseId": 1,
+    "subject": "GOVT",
+    "catalogNbr": "7937",
+    "titleShort": "Proseminar in Peace Studies",
+    "titleLong": "Proseminar in Peace Studies",
+    "enrollGroups": [
+     {
+      "unitsMinimum": 2,
+      "unitsMaximum": 2,
+      "gradingBasis": "OPT",
+      "classSections": [
+       {
+        "ssrComponent": "SEM",
+        "section": "101",
+        "meetings": [
+         {
+          "pattern": "R",
+          "timeStart": "11:35AM",
+          "timeEnd": "01:15PM",
+          "instructors": [
+           {
+            "firstName": "Rebecca",
+            "lastName": "Slayton",
+            "netid": "x"
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "simpleCombinations": []
+     }
+    ]
+   },
+   {
+    "crseId": 1,
+    "subject": "GOVT",
+    "catalogNbr": "7999",
+    "titleShort": "Independent Study",
+    "titleLong": "Independent Study",
+    "enrollGroups": [
+     {
+      "unitsMinimum": 1,
+      "unitsMaximum": 1,
+      "gradingBasis": "OPT",
+      "classSections": [
+       {
+        "ssrComponent": "IND",
+        "section": "101",
+        "meetings": [
+         {
+          "pattern": "M",
+          "timeStart": "02:00PM",
+          "timeEnd": "04:30PM",
+          "instructors": []
+         }
+        ]
+       }
+      ],
+      "simpleCombinations": []
+     }
+    ]
+   },
+   {
+    "crseId": 1,
+    "subject": "GOVT",
+    "catalogNbr": "6302",
+    "titleShort": "Comparative Methods Workshop",
+    "titleLong": "Comparative Methods Workshop",
+    "enrollGroups": [
+     {
+      "unitsMinimum": 1,
+      "unitsMaximum": 1,
+      "gradingBasis": "SUS",
+      "classSections": [
+       {
+        "ssrComponent": "SEM",
+        "section": "101",
+        "meetings": [
+         {
+          "pattern": "F",
+          "timeStart": "12:00PM",
+          "timeEnd": "01:00PM",
+          "instructors": [
+           {
+            "firstName": "Tom",
+            "lastName": "Pepinsky",
+            "netid": "x"
+           }
+          ]
+         }
+        ]
+       }
+      ],
+      "simpleCombinations": []
+     }
+    ]
+   }
+  ]
+ },
+ "message": null
+}
