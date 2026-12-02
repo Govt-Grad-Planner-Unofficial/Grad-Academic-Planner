@@ -1,6 +1,42 @@
 {
-  "lastPull": null,
-  "lastCalendarCheck": null,
-  "registrationDates": [],
-  "log": []
+  "lastPull": "2026-12-02T10:59:24.985Z",
+  "lastCalendarCheck": "2026-12-02T10:59:24.985Z",
+  "registrationDates": [
+    {
+      "date": "2026-11-10",
+      "label": "Spring 2027: Enrollment begins for Graduate/Professional/Cornell Tech",
+      "source": "calendar"
+    },
+    {
+      "date": "2027-01-19",
+      "label": "Spring 2027: Add/Drop begins for Graduate/Professional/ Cornell Tech",
+      "source": "calendar"
+    },
+    {
+      "date": "2027-08-16",
+      "label": "Fall 2027: Add/Drop begins for Graduate/Professional/Cornell Tech",
+      "source": "calendar"
+    },
+    {
+      "date": "2028-01-18",
+      "label": "Spring 2028: Add/Drop begins for Graduate/Professional/ Cornell Tech",
+      "source": "calendar"
+    }
+  ],
+  "log": [
+    "2026-12-02: downloaded (first download); FA26 17, SP27 13"
+  ],
+  "lastResult": {
+    "reason": "first download",
+    "rosters": [
+      {
+        "code": "FA26",
+        "courses": 17
+      },
+      {
+        "code": "SP27",
+        "courses": 13
+      }
+    ]
+  }
 }
