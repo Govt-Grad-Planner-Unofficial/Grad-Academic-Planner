@@ -679,7 +679,7 @@ function renderReqs(){
         const shown=uniq.slice(0,6);
         out.push(`<div class="slot empty"><div><div class="slot-label">${esc(s.label)}</div><div class="slot-sub">${esc(s.sub)}</div></div>
           ${shown.length?`<div class="offers">Options: ${shown.map(c=>`<button class="offer" data-add="${esc(idOf(c))}" data-slot="${s.id}" title="${esc(c.t)}">${esc(c.c.replace("GOVT ",""))} · ${c.term==="Not scheduled"?"not scheduled":esc(c.term)}</button>`).join("")}${uniq.length>6?` <span>+${uniq.length-6} more in the catalog</span>`:""}</div>`:""}
-          ${isEl?`<form class="elect-form" data-slot="${s.id}"><input type="text" id="ec-${s.id}" placeholder="Course, e.g. SOC 5050" aria-label="Course designation for ${esc(s.label)}" autocomplete="off" required><input type="text" id="et-${s.id}" placeholder="Title (optional)" aria-label="Course title" autocomplete="off"><button class="btn small primary" type="submit">Add</button></form><div class="offers">Any graduate course, in Government or another department. You can also add one from the catalog.</div>`:""}</div>`);
+          ${isEl?`<form class="elect-form" data-slot="${s.id}"><input type="text" id="ec-${s.id}" placeholder="Course, e.g. GOVT 6029" aria-label="Course designation for ${esc(s.label)}" autocomplete="off" required><input type="text" id="et-${s.id}" placeholder="Title (optional)" aria-label="Course title" autocomplete="off"><button class="btn small primary" type="submit">Add</button></form><div class="offers">Any graduate course, in Government or another department. You can also add one from the catalog.</div>`:""}</div>`);
       }
     }
     if(g==="methods" && state.methodsMinor) out.push(methodsTracker());
@@ -904,9 +904,21 @@ document.addEventListener("submit",e=>{
     state.custom.push(c); commit(`${code} added to the catalog`);
   } else if(f.classList.contains("elect-form")){
     const sid=f.dataset.slot, slot=slots().find(s=>s.id===sid); if(!slot) return;
-    const raw=document.getElementById("ec-"+sid).value, title=document.getElementById("et-"+sid).value.trim();
-    const code=raw.trim().toUpperCase().replace(/\s+/g," ").replace(/^([A-Z&]+)\s*(\d)/,"$1 $2");
-    if(!/^[A-Z&]{2,8} \d{3,4}[A-Z]?$/.test(code)){ toast("Enter a course designation like SOC 5050"); return; }
+    const raw=document.getElementById("ec-"+sid).value.replace(/[\u200B-\u200D\uFEFF]/g,"");
+    let title=document.getElementById("et-"+sid).value.trim();
+    /* Find the course number anywhere in what was typed or pasted: "GOVT 6029", "govt6029",
+       "GOVT-6029.", "GOVT 6029 Advanced Regression Analysis", or just "6029" (assumed GOVT). */
+    let code=null;
+    const m=raw.match(/(^|[^A-Za-z&])([A-Za-z&]{2,8})\s*[-–—.:]?\s*(\d{4})(?!\d)/);
+    if(m){
+      code=`${m[2].toUpperCase()} ${m[3]}`;
+      const rest=(raw.slice(0,m.index+m[1].length)+" "+raw.slice(m.index+m[0].length)).replace(/^[\s\-–—:.,]+|[\s\-–—:.,]+$/g,"").replace(/\s+/g," ");
+      if(!title && rest) title=rest;
+    } else {
+      const n=raw.trim().match(/^(\d{4})(?!\d)/);
+      if(n) code=`${MAIN_SUBJ} ${n[1]}`;
+    }
+    if(!code){ toast(raw.trim()?`Couldn't find a course number in "${raw.trim()}". Type it like GOVT 6029 or SOC 5050.`:"Type a course number, like GOVT 6029 or SOC 5050."); return; }
     if(placedCodes().has(code)){ toast(`${code} is already in your plan`); return; }
     const match=allCourses().filter(c=>c.c===code);
     let c=match.find(x=>slot.acc(x));
