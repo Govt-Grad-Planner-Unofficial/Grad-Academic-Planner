@@ -4,7 +4,7 @@
   To change how a course counts, edit data/program.js instead.
 */
 window.PLANNER_COURSES = {
- "updated": "2026-12-02",
+ "updated": "2026-12-16",
  "source": "Cornell Class Roster API",
  "rosters": [
   {
@@ -300,13 +300,13 @@ window.PLANNER_COURSES = {
      "t": "Data Science Applications in Politics and Policy",
      "cr": 3,
      "who": "M. Sands",
-     "when": "T 11:15 AM–1:45 PM",
+     "when": "TR 11:40 AM–12:55 PM",
      "x": [
       "GOVT 3761",
       "PUBPOL 3760",
       "PUBPOL 5761"
      ],
-     "desc": "This course introduces students to the latest empirical research on the applications of novel, large-scale, and unstructured data in political science and public policy. Themes include causality and credibility; administrative and open data; geographic and geospatial data; social media and digital trace data; text, image, audio, and video data; and generative Artificial Intelligence (AI). For each type of data, students learn the set of questions it can help answer, along with appropriate methods for analysis. The course situates the rise of data-intensive social science within the broader context of political science and policy research and examines the promises and pitfalls of computational innovations and new data science methods, including their implications for ethics, transparency, and privacy."
+     "desc": "This course introduces students to the latest empirical research on the applications of novel, large-scale, and unstructured data in political science and public policy. Themes include causality and credibility; administrative and open data; geographic and geospatial data; social media and digital trace data; text, image, audio, and video data; and generative Artificial Intelligence (AI). For each type of data, students learn the set of questions it can help answer, along with appropriate methods for analysis. The course situates the rise of data-intensive social science within the broader context of political science and policy research and examines the promises and pitfalls of computational innovations and new data science methods, including their implications for ethics, transparency, and privacy. (MPA-DA, MPA-TPA, MPA-DATSCI, MPA-ECONPL, MPA-ENPO, MPA-INTPMN, MPA-PUBNON, MPA-SCITEC, MPA-SOCPOL)"
     },
     {
      "c": "GOVT 6837",
@@ -316,6 +316,7 @@ window.PLANNER_COURSES = {
      "who": "A. Schmidt",
      "when": "W 2:00–4:30 PM",
      "x": [
+      "GOVT 4000",
       "PUBPOL 6837"
      ],
      "desc": "It is hard to find any domain of international politics untouched by international law, norms, or institutions. Even in what scholars term an \"anarchic'' system -- one lacking a central authority over sovereign states -- international politics increasingly occurs in, through, and by international institutions. This advanced research seminar examines the complex politics among states, international organizations, and non governmental actors as they create, enforce, and contest the institutions and rules that govern the international order. Why do states create international institutions? How do these bodies influence state behavior and global outcomes? And through what processes do institutions persist, adapt, stagnate, or die? This course will explore these and other questions through an examination of foundational scholarship in the field of international relations and recent research at the empirical and theoretical frontier of the discipline. The course aims to prepare students to make their own contributions to the field. (GOVT-IR, MHA-EL)"

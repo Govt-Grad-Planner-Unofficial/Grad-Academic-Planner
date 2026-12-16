@@ -1,6 +1,6 @@
 {
-  "lastPull": "2026-12-02T10:59:24.985Z",
-  "lastCalendarCheck": "2026-12-02T10:59:24.985Z",
+  "lastPull": "2026-12-16T21:14:14.963Z",
+  "lastCalendarCheck": "2026-12-16T21:14:14.963Z",
   "registrationDates": [
     {
       "date": "2026-11-10",
@@ -24,10 +24,11 @@
     }
   ],
   "log": [
+    "2026-12-16: downloaded (14 days since the last download); FA26 17, SP27 13",
     "2026-12-02: downloaded (first download); FA26 17, SP27 13"
   ],
   "lastResult": {
-    "reason": "first download",
+    "reason": "14 days since the last download",
     "rosters": [
       {
         "code": "FA26",
